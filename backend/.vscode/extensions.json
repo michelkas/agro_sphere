@@ -1,0 +1,9 @@
+{
+    "recommendations": [
+        "atishay-jain.all-autocomplete",
+        "formulahendry.auto-rename-tag",
+        "ms-python.python",
+        "batisteo.vscode-django",
+        "junstyle.vscode-django-support"
+    ]
+}
