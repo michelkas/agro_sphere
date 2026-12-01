@@ -44,6 +44,8 @@ INSTALLED_APPS = [
     #apps
     "accounts", 
     "core", 
+    "marketplace",
+    "orders",
 ]
 
 MIDDLEWARE = [

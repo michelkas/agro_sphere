@@ -11,7 +11,92 @@
 				<column name="id" />
 			</index>
 		</table>
-		<table name="article" prior="artic" >
+		<table name="animal_breeds" prior="animal_brezds" >
+			<column name="id" type="INT" mandatory="y" />
+			<column name="id_species" prior="id_001" type="INT" mandatory="y" />
+			<column name="name" type="VARCHAR" length="100" />
+			<column name="description" type="TEXT" />
+			<column name="origin" type="VARCHAR" length="50" />
+			<index name="pk_animal_breads" unique="PRIMARY_KEY" >
+				<column name="id" />
+				<column name="id_species" />
+			</index>
+			<fk name="id_species" to_schema="agrosphere" to_table="animal_species" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+				<fk_column name="id_species" pk="id" />
+			</fk>
+		</table>
+		<table name="animal_feeding_records" prior="animal_feeding_recor" >
+			<column name="id" type="INT" mandatory="y" />
+			<column name="id_animal" prior="id_001" type="INT" mandatory="y" />
+			<column name="feed_name" type="VARCHAR" length="100" />
+			<column name="quantity" type="INT" />
+			<column name="unit_measure" type="VARCHAR" />
+			<column name="feeding_date" type="DATE" />
+			<column name="notes" type="TEXT" />
+			<index name="pk_animal_breedings" unique="PRIMARY_KEY" >
+				<column name="id" />
+				<column name="id_animal" />
+			</index>
+			<fk name="id_animal" to_schema="agrosphere" to_table="animals" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+				<fk_column name="id_animal" pk="id" />
+			</fk>
+		</table>
+		<table name="animal_health_records" prior="animal_health_record" >
+			<column name="id" type="INT" mandatory="y" />
+			<column name="id_animal" prior="id_001" type="INT" mandatory="y" />
+			<column name="examination_date" type="DATE" />
+			<column name="diagnosis" type="TEXT" />
+			<column name="treatment" type="TEXT" />
+			<column name="veterinarian" type="TEXT" />
+			<column name="notes" type="TEXT" />
+			<index name="pk_animal_health_records" unique="PRIMARY_KEY" >
+				<column name="id" />
+				<column name="id_animal" />
+			</index>
+			<fk name="id_animal" to_schema="agrosphere" to_table="animals" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+				<fk_column name="id_animal" pk="id" />
+			</fk>
+		</table>
+		<table name="animal_species" prior="animal_speci" >
+			<column name="id" type="INT" mandatory="y" />
+			<column name="name" type="VARCHAR" length="100" />
+			<column name="description" type="TEXT" />
+			<column name="image" type="TEXT" />
+			<index name="pk_animal_species" unique="PRIMARY_KEY" >
+				<column name="id" />
+			</index>
+		</table>
+		<table name="animals" prior="animalls" >
+			<column name="id" type="INT" mandatory="y" />
+			<column name="id_farm" prior="id_001" type="INT" mandatory="y" />
+			<column name="id_species" prior="id_breed" type="INT" mandatory="y" />
+			<column name="id_breed" prior="id_species_001" type="INT" mandatory="y" />
+			<column name="identification_number" type="VARCHAR" length="50" />
+			<column name="name" type="VARCHAR" length="100" />
+			<column name="sex" type="CHAR" length="1" />
+			<column name="birth_date" type="DATE" />
+			<column name="weight" type="NUMERIC" length="10" decimal="2" />
+			<column name="acquisition_date" type="DATE" />
+			<column name="health_status" type="VARCHAR" length="50" />
+			<column name="status" type="VARCHAR" length="50" />
+			<column name="notes" type="TEXT" />
+			<index name="pk_animals" unique="PRIMARY_KEY" >
+				<column name="id" />
+				<column name="id_farm" />
+				<column name="id_species" />
+				<column name="id_breed" />
+			</index>
+			<fk name="id_farm" to_schema="agrosphere" to_table="livestock_farms" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+				<fk_column name="id_farm" pk="id" />
+			</fk>
+			<fk name="id_species" to_schema="agrosphere" to_table="animal_species" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+				<fk_column name="id_species" pk="id" />
+			</fk>
+			<fk name="id_breeed" to_schema="agrosphere" to_table="animal_breeds" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+				<fk_column name="id_breed" pk="id_species" />
+			</fk>
+		</table>
+		<table name="article -" prior="article" >
 			<column name="id" type="INT" mandatory="y" />
 			<column name="id_user" prior="id_001" type="INT" mandatory="y" />
 			<column name="name" type="VARCHAR" length="100" />
@@ -28,14 +113,14 @@
 				<column name="id_user" />
 				<column name="id_category" />
 			</index>
-			<fk name="id_user" to_schema="agrosphere" to_table="user" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+			<fk name="id_user" to_schema="agrosphere" to_table="user -" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
 				<fk_column name="id_user" pk="id" />
 			</fk>
-			<fk name="id_categ" to_schema="agrosphere" to_table="categories" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+			<fk name="id_categ" to_schema="agrosphere" to_table="categories -" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
 				<fk_column name="id_category" pk="id" />
 			</fk>
 		</table>
-		<table name="article_image" prior="Entity" >
+		<table name="article_image -" prior="article_image" >
 			<column name="id" type="INT" mandatory="y" />
 			<column name="id_article" prior="id_001" type="INT" mandatory="y" />
 			<column name="image" type="TEXT" />
@@ -43,11 +128,11 @@
 				<column name="id" />
 				<column name="id_article" />
 			</index>
-			<fk name="id_article" to_schema="agrosphere" to_table="article" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+			<fk name="id_article" to_schema="agrosphere" to_table="article -" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
 				<fk_column name="id_article" pk="id" />
 			</fk>
 		</table>
-		<table name="cart" prior="Entity" >
+		<table name="cart -" prior="cart" >
 			<column name="id" type="INT" mandatory="y" />
 			<column name="id_user" prior="id_001" type="INT" mandatory="y" />
 			<column name="status" type="VARCHAR" length="50" />
@@ -55,11 +140,11 @@
 				<column name="id" />
 				<column name="id_user" />
 			</index>
-			<fk name="id_user" to_schema="agrosphere" to_table="user" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+			<fk name="id_user" to_schema="agrosphere" to_table="user -" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
 				<fk_column name="id_user" pk="id" />
 			</fk>
 		</table>
-		<table name="cart_items" prior="cart_item" >
+		<table name="cart_items -" prior="cart_items" >
 			<column name="id" type="INT" mandatory="y" />
 			<column name="id_cart" prior="id_001" type="INT" mandatory="y" />
 			<column name="id_article" prior="id_002" type="INT" mandatory="y" />
@@ -70,14 +155,14 @@
 				<column name="id_cart" />
 				<column name="id_article" />
 			</index>
-			<fk name="id_cart" to_schema="agrosphere" to_table="cart" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+			<fk name="id_cart" to_schema="agrosphere" to_table="cart -" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
 				<fk_column name="id_cart" pk="id" />
 			</fk>
-			<fk name="id_article" to_schema="agrosphere" to_table="article" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+			<fk name="id_article" to_schema="agrosphere" to_table="article -" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
 				<fk_column name="id_article" pk="id" />
 			</fk>
 		</table>
-		<table name="categories" prior="Entity" >
+		<table name="categories -" prior="categories" >
 			<column name="id" type="INT" mandatory="y" />
 			<column name="name" type="VARCHAR" length="100" />
 			<column name="image" type="VARCHAR" length="500" />
@@ -118,6 +203,22 @@
 				<column name="id" />
 			</index>
 		</table>
+		<table name="delivery -" prior="delivery" >
+			<column name="id" type="INT" mandatory="y" />
+			<column name="id_order" prior="id_001" type="INT" mandatory="y" />
+			<column name="delivery_address" type="VARCHAR" length="255" />
+			<column name="delivery_person" type="INT" />
+			<column name="tracking_number" type="VARCHAR" length="50" />
+			<column name="status" type="VARCHAR" length="50" />
+			<column name="delivery_date" type="DATE" />
+			<index name="pk_delivery" unique="PRIMARY_KEY" >
+				<column name="id" />
+				<column name="id_order" />
+			</index>
+			<fk name="id_order" to_schema="agrosphere" to_table="orders -" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+				<fk_column name="id_order" pk="id" />
+			</fk>
+		</table>
 		<table name="farm_plots" prior="farm_plo" >
 			<column name="id" type="INT" mandatory="y" />
 			<column name="id_farm" prior="id_001" type="INT" mandatory="y" />
@@ -149,14 +250,12 @@
 				<column name="id" />
 				<column name="id_user" />
 			</index>
-			<fk name="id_user" to_schema="agrosphere" to_table="user" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+			<fk name="id_user" to_schema="agrosphere" to_table="user -" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
 				<fk_column name="id_user" pk="id" />
 			</fk>
 		</table>
 		<table name="harvests" prior="harvest" >
 			<column name="id" type="INT" mandatory="y" />
-			<column name="id_001" type="INT" mandatory="y" />
-			<column name="id_plot" type="INT" mandatory="y" />
 			<column name="id_crop_type" type="INT" mandatory="y" />
 			<column name="harvest_date" type="DATE" />
 			<column name="quantity" type="DECIMAL" />
@@ -165,13 +264,9 @@
 			<column name="notes" type="TEXT" />
 			<index name="pk_harvests" unique="PRIMARY_KEY" >
 				<column name="id" />
-				<column name="id_001" />
-				<column name="id_plot" />
 				<column name="id_crop_type" />
 			</index>
 			<fk name="id_crop_cycle" to_schema="agrosphere" to_table="crop_cycles" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
-				<fk_column name="id_001" pk="id" />
-				<fk_column name="id_plot" pk="id_plot" />
 				<fk_column name="id_crop_type" pk="id_crop_type" />
 			</fk>
 		</table>
@@ -194,7 +289,44 @@
 				<fk_column name="id_input" pk="id" />
 			</fk>
 		</table>
-		<table name="orders" prior="orde" >
+		<table name="livestock_farms" prior="Entity" >
+			<column name="id" type="INT" mandatory="y" />
+			<column name="id_user" prior="id_001" type="INT" mandatory="y" />
+			<column name="name" type="VARCHAR" length="100" />
+			<column name="description" type="TEXT" />
+			<column name="province" type="VARCHAR" length="100" />
+			<column name="location" type="VARCHAR" length="255" />
+			<column name="latitude" type="NUMERIC" length="9" decimal="6" />
+			<column name="longitude" type="NUMERIC" length="9" decimal="6" />
+			<column name="surface" type="NUMERIC" length="10" decimal="2" />
+			<index name="pk_Entity_5" unique="PRIMARY_KEY" >
+				<column name="id" />
+				<column name="id_user" />
+			</index>
+			<fk name="id_user" to_schema="agrosphere" to_table="user -" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+				<fk_column name="id_user" pk="id" />
+			</fk>
+		</table>
+		<table name="order_item -" prior="order_item" >
+			<column name="id" type="INT" mandatory="y" />
+			<column name="id_order" prior="id_001" type="INT" mandatory="y" />
+			<column name="id_article" prior="id_002" type="INT" mandatory="y" />
+			<column name="product_name" type="VARCHAR" length="100" />
+			<column name="quantity" type="INT" />
+			<column name="unit_price" type="NUMERIC" length="12" decimal="2" />
+			<column name="subtotal" type="NUMERIC" length="12" decimal="2" />
+			<index name="pk_order_item" unique="PRIMARY_KEY" >
+				<column name="id" />
+				<column name="id_order" />
+			</index>
+			<fk name="id_order" to_schema="agrosphere" to_table="orders -" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+				<fk_column name="id_order" pk="id" />
+			</fk>
+			<fk name="id_article" to_schema="agrosphere" to_table="article -" type="NonIdentifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+				<fk_column name="id_article" pk="id" />
+			</fk>
+		</table>
+		<table name="orders -" prior="orders" >
 			<column name="id" type="INT" mandatory="y" />
 			<column name="id_user" prior="id_001" type="INT" mandatory="y" />
 			<column name="order_number" type="VARCHAR" length="50" />
@@ -206,11 +338,27 @@
 				<column name="id" />
 				<column name="id_user" />
 			</index>
-			<fk name="id_user" to_schema="agrosphere" to_table="user" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+			<fk name="id_user" to_schema="agrosphere" to_table="user -" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
 				<fk_column name="id_user" pk="id" />
 			</fk>
 		</table>
-		<table name="profiles" prior="Entity" >
+		<table name="payment -" prior="payment" >
+			<column name="id" type="INT" mandatory="y" />
+			<column name="id_order" prior="id_001" type="INT" mandatory="y" />
+			<column name="amount" type="NUMERIC" length="12" decimal="2" />
+			<column name="payment_method" type="VARCHAR" length="50" />
+			<column name="transaction_reference" type="VARCHAR" length="50" />
+			<column name="status" type="VARCHAR" length="50" />
+			<column name="paid_at" type="DATETIME" />
+			<index name="pk_payment" unique="PRIMARY_KEY" >
+				<column name="id" />
+				<column name="id_order" />
+			</index>
+			<fk name="id_order" to_schema="agrosphere" to_table="orders -" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+				<fk_column name="id_order" pk="id" />
+			</fk>
+		</table>
+		<table name="profiles -" prior="profiles-" >
 			<column name="id" type="INT" mandatory="y" />
 			<column name="id_user" prior="id_001" type="INT" mandatory="y" />
 			<column name="id_role" prior="id_001" type="INT" mandatory="y" />
@@ -229,14 +377,14 @@
 				<column name="id_user" />
 				<column name="id_role" />
 			</index>
-			<fk name="id_user" to_schema="agrosphere" to_table="user" type="Identifying" mandatory="y" cardinality="One" range_from="0" range_to="0" delete_action="cascade" update_action="cascade" >
+			<fk name="id_user" to_schema="agrosphere" to_table="user -" type="Identifying" mandatory="y" cardinality="One" range_from="0" range_to="0" delete_action="cascade" update_action="cascade" >
 				<fk_column name="id_user" pk="id" />
 			</fk>
-			<fk name="id_role" to_schema="agrosphere" to_table="role" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+			<fk name="id_role" to_schema="agrosphere" to_table="role -" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
 				<fk_column name="id_role" pk="id" />
 			</fk>
 		</table>
-		<table name="role" prior="Entity" >
+		<table name="role -" prior="role-" >
 			<column name="id" type="INT" mandatory="y" />
 			<column name="name" type="VARCHAR" length="100" />
 			<column name="description" type="VARCHAR" length="1000" />
@@ -244,7 +392,7 @@
 				<column name="id" />
 			</index>
 		</table>
-		<table name="stock" prior="sto" >
+		<table name="stock -" prior="stock" >
 			<column name="id" type="INT" mandatory="y" />
 			<column name="id_article" prior="id_001" type="INT" mandatory="y" />
 			<column name="quantity" type="INT" />
@@ -253,36 +401,62 @@
 				<column name="id" />
 				<column name="id_article" />
 			</index>
-			<fk name="id_article" to_schema="agrosphere" to_table="article" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+			<fk name="id_article" to_schema="agrosphere" to_table="article -" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
 				<fk_column name="id_article" pk="id" />
 			</fk>
 		</table>
-		<table name="user" prior="Entity" >
+		<table name="user -" prior="user" >
 			<column name="id" type="INT" mandatory="y" />
 			<index name="pk_Entity" unique="PRIMARY_KEY" >
 				<column name="id" />
 			</index>
 		</table>
+		<table name="vaccinations" prior="vaccination" >
+			<column name="id" type="INT" mandatory="y" />
+			<column name="id_animal" prior="id_001" type="INT" mandatory="y" />
+			<column name="vaccine_name" type="VARCHAR" length="100" />
+			<column name="vaccination_date" type="DATE" />
+			<column name="next_vaccination_date" type="DATE" />
+			<column name="administrered_by" type="VARCHAR" />
+			<column name="notes" type="TEXT" />
+			<index name="pk_vaccinations" unique="PRIMARY_KEY" >
+				<column name="id" />
+				<column name="id_animal" />
+			</index>
+			<fk name="id_animal" to_schema="agrosphere" to_table="animals" type="Identifying" mandatory="y" cardinality="ZeroMore" range_from="0" range_to="0" >
+				<fk_column name="id_animal" pk="id" />
+			</fk>
+		</table>
 	</schema>
 	<diagram_group name="Default" id="48b97b7d-05f2-4829-8d4b-110389c0e191" >
 		<diagram name="Default Diagram" id="2746d6fd-0cbf-4d65-bdc6-4971925f5afa" joined_routing="y" deduced_fks="y" show_page_borders="y" show_relation="fk_name" >
-			<entity schema="agrosphere" name="agricultural_inputs" color="EEEDC1" x="1577" y="760" />
-			<entity schema="agrosphere" name="article" color="EEEDC1" x="703" y="646" />
-			<entity schema="agrosphere" name="article_image" color="C1D8EE" x="855" y="494" />
-			<entity schema="agrosphere" name="cart" color="EEC1EA" x="437" y="228" />
-			<entity schema="agrosphere" name="cart_items" color="E7EEC1" x="836" y="152" />
-			<entity schema="agrosphere" name="categories" color="C1CBEE" x="437" y="836" />
-			<entity schema="agrosphere" name="crop_cycles" color="EED8C1" x="1216" y="437" />
-			<entity schema="agrosphere" name="crop_types" color="C1D8EE" x="1007" y="418" />
-			<entity schema="agrosphere" name="farm_plots" color="EEC1EB" x="1349" y="209" />
-			<entity schema="agrosphere" name="farms" color="EEC1C1" x="1045" y="57" />
-			<entity schema="agrosphere" name="harvests" color="C9EEC1" x="1197" y="703" />
-			<entity schema="agrosphere" name="input_usage" color="EEC1EB" x="1577" y="475" />
-			<entity schema="agrosphere" name="orders" color="C1C2EE" x="437" y="418" />
-			<entity schema="agrosphere" name="profiles" color="C9EEC1" x="95" y="399" />
-			<entity schema="agrosphere" name="role" color="C1EEEB" x="57" y="247" />
-			<entity schema="agrosphere" name="stock" color="EED8C1" x="855" y="323" />
-			<entity schema="agrosphere" name="user" color="EEC1C1" x="285" y="114" />
+			<entity schema="agrosphere" name="agricultural_inputs" color="EEEDC1" x="1748" y="855" />
+			<entity schema="agrosphere" name="animal_breeds" color="C1D8EE" x="1919" y="532" />
+			<entity schema="agrosphere" name="animal_feeding_records" color="EED8C1" x="2641" y="494" />
+			<entity schema="agrosphere" name="animal_health_records" color="C1D8EE" x="2185" y="494" />
+			<entity schema="agrosphere" name="animal_species" color="C1D8EE" x="1900" y="342" />
+			<entity schema="agrosphere" name="animals" color="C1D8EE" x="2394" y="171" />
+			<entity schema="agrosphere" name="article -" color="EEC1C1" x="703" y="817" />
+			<entity schema="agrosphere" name="article_image -" color="EEC1C1" x="893" y="950" />
+			<entity schema="agrosphere" name="cart -" color="EEC1C1" x="437" y="323" />
+			<entity schema="agrosphere" name="cart_items -" color="EEC1C1" x="1045" y="494" />
+			<entity schema="agrosphere" name="categories -" color="EEC1C1" x="437" y="931" />
+			<entity schema="agrosphere" name="crop_cycles" color="EED8C1" x="1387" y="532" />
+			<entity schema="agrosphere" name="crop_types" color="C1D8EE" x="1292" y="798" />
+			<entity schema="agrosphere" name="delivery -" color="EEC1C1" x="703" y="171" />
+			<entity schema="agrosphere" name="farm_plots" color="EEC1EB" x="1235" y="342" />
+			<entity schema="agrosphere" name="farms" color="EEEDC1" x="1349" y="76" />
+			<entity schema="agrosphere" name="harvests" color="C9EEC1" x="1463" y="798" />
+			<entity schema="agrosphere" name="input_usage" color="EEC1EB" x="1691" y="570" />
+			<entity schema="agrosphere" name="livestock_farms" color="EEC1C6" x="1672" y="114" />
+			<entity schema="agrosphere" name="order_item -" color="EEC1C1" x="665" y="380" />
+			<entity schema="agrosphere" name="orders -" color="EEC1C1" x="437" y="513" />
+			<entity schema="agrosphere" name="payment -" color="EEC1C1" x="969" y="133" />
+			<entity schema="agrosphere" name="profiles -" color="EEC1C1" x="95" y="494" />
+			<entity schema="agrosphere" name="role -" color="EEC1C1" x="57" y="342" />
+			<entity schema="agrosphere" name="stock -" color="EEC1C1" x="722" y="608" />
+			<entity schema="agrosphere" name="user -" color="EEC1C1" x="133" y="57" />
+			<entity schema="agrosphere" name="vaccinations" color="C1D8EE" x="2394" y="494" />
 		</diagram>
 	</diagram_group>
 </project>
