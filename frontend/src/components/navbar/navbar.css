@@ -1,0 +1,73 @@
+.agro-header {
+  --agro-green: #315f38;
+  --agro-green-dark: #24492b;
+  --agro-ink: #252b26;
+  position: relative;
+  z-index: 10;
+  color: var(--agro-ink);
+  background: #fff;
+  box-shadow: 0 3px 16px rgb(34 52 37 / 6%);
+}
+.agro-container { width: min(100% - 64px, 1440px); }
+.agro-header .bi { color: var(--agro-green); }
+.agro-utility-select, .agro-utility-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #526056;
+  font-weight: 550;
+  text-decoration: none;
+}
+.agro-utility-select:hover, .agro-utility-links a:hover { color: var(--agro-green); }
+.agro-chevron { color: #78837a !important; font-size: .6rem; }
+.agro-brand {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--agro-ink);
+  font-size: 1.55rem;
+  font-weight: 750;
+  letter-spacing: -.065em;
+  text-decoration: none;
+}
+.agro-brand:hover { color: var(--agro-ink); }
+.agro-brand > span:last-child > span { color: var(--agro-green); }
+.agro-brand-mark { position: relative; display: block; width: 31px; height: 31px; }
+.agro-brand-mark i { position: absolute; top: 13px; left: 0; width: 32px; height: 6px; border-radius: 9px; background: var(--agro-green); transform: rotate(45deg); }
+.agro-brand-mark i + i { transform: rotate(-45deg); }
+.agro-nav .nav-link { color: #303832; font-size: .9rem; font-weight: 600; }
+.agro-nav .nav-link:hover { color: var(--agro-green); }
+.agro-nav .nav-link .bi { margin-left: 6px; color: #7b857d; font-size: .65rem; }
+.agro-search { flex: 1 1 250px; max-width: 310px; min-width: 190px; }
+.agro-search .form-control { border-color: #e4e9e3; font-size: .84rem; }
+.agro-search .form-control:focus { border-color: #8bad8b; box-shadow: 0 0 0 .2rem rgb(49 95 56 / 12%); }
+.agro-search .btn-success { --bs-btn-bg: var(--agro-green); --bs-btn-border-color: var(--agro-green); --bs-btn-hover-bg: var(--agro-green-dark); --bs-btn-hover-border-color: var(--agro-green-dark); }
+.agro-actions { display: flex; align-items: center; gap: 4px; }
+.agro-icon-button { color: #354139; font-size: 1.3rem; text-decoration: none; }
+.agro-icon-button:hover { color: var(--agro-green); }
+.agro-icon-badge { position: absolute; top: 0; right: 0; border: 2px solid white; color: white; background: var(--agro-green); font-size: .6rem; }
+.agro-header a:focus-visible, .agro-header button:focus-visible, .agro-header input:focus-visible { outline: 2px solid #6e9b72; outline-offset: 3px; }
+
+@media (max-width: 1199.98px) {
+  .agro-container { width: min(100% - 40px, 1440px); }
+  .agro-nav { order: 5; flex: 1 1 100%; overflow-x: auto; scrollbar-width: none; }
+  .agro-nav::-webkit-scrollbar { display: none; }
+  .agro-search { margin-left: auto; }
+}
+@media (max-width: 767.98px) {
+  .agro-container { width: min(100% - 32px, 1440px); }
+  .agro-header .container-fluid > .d-flex { gap: .75rem !important; }
+  .agro-shipping { font-size: .72rem; }
+  .agro-brand { font-size: 1.35rem; }
+  .agro-brand-mark { transform: scale(.9); }
+  .agro-search { order: 6; flex: 1 1 100%; max-width: none; }
+  .agro-nav { order: 7; }
+  .agro-nav .nav-link { font-size: .82rem; }
+  .agro-actions { margin-left: auto; }
+}
+@media (max-width: 420px) {
+  .agro-shipping { display: none; }
+  .agro-container > .d-flex { column-gap: .5rem !important; }
+  .agro-icon-button { padding-inline: .4rem !important; }
+}

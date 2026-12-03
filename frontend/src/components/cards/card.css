@@ -1,0 +1,64 @@
+/* Seulement ce que Bootstrap ne fournit pas */
+.pc { max-width: 230px; }
+.pc-media { aspect-ratio: 5 / 4; background-color: #fff; }
+.pc-viewport {
+  overflow: clip;
+  cursor: pointer;
+  touch-action: pan-y; /* le défilement vertical reste possible */
+  user-select: none;
+}
+.pc-viewport:focus-visible { outline: 3px solid #4338ca; outline-offset: -3px; }
+.pc-piste { transition: transform 0.3s ease; }
+.pc-piste--glisse { transition: none; }
+
+/* Points de navigation */
+.pc-points { bottom: -4px; }
+.pc-points button { width: 14px; height: 22px; }
+.pc-points button::before {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 6px;
+  margin: auto;
+  border-radius: 50%;
+  background: #d1d5db;
+}
+.pc-points button.actif::before { background: #4338ca; }
+
+/* Titre sur deux lignes, pour aligner les cartes dans une grille */
+.pc-titre {
+  display: -webkit-box;
+  min-height: 2.4em;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.pc-etoiles { color: #d1d5db; font-size: 14px; }
+
+.pc-panier {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: #4338ca;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #3730a3;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #312e81;
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-bg: #4338ca;
+  width: 36px;
+  height: 36px;
+}
+.pc-panier svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Affichage du panneau de détails */
+.pc-details { opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; }
+.pc-details.ouvert { opacity: 1; visibility: visible; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-piste, .pc-details { transition: none; }
+}
