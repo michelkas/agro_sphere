@@ -1,0 +1,14 @@
+.trending-products { margin: 20px 0 28px; overflow: hidden; border: 1px solid #24242b; border-radius: 11px; background: #09090c; }
+.trending-products .horizontal-scroll-header { min-height: 35px; padding: 8px 12px 0; }
+.trending-products .horizontal-scroll-view-all { color: #d8d4e0; font-size: .72rem; }
+.trending-products .horizontal-scroll-view-all:hover { color: #fff; }
+.trending-products .horizontal-scroll-arrow { width: 24px; height: 24px; border-color: #383640; background: #1b1a20; color: #f4f2f7; font-size: 1.1rem; }
+.trending-products .horizontal-scroll-arrow:hover { border-color: #6e50d8; background: #282333; }
+.trending-products .horizontal-scroll-controls { gap: 5px; }
+.trending-products .horizontal-scroll-viewport { padding: 6px 12px 12px; }
+.trending-products .horizontal-scroll-track { gap: 8px; }
+.trending-products .horizontal-scroll-track > * { flex-basis: 205px; }
+@media (max-width: 575.98px) {
+  .trending-products { margin-inline: -8px; border-radius: 8px; }
+  .trending-products .horizontal-scroll-track > * { flex-basis: 205px; }
+}

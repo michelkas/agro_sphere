@@ -1,0 +1,39 @@
+.featured-collections { margin: 27px 0 10px; }
+.featured-collections-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; }
+.featured-collections-heading h2 { margin: 0; color: #222923; font-size: 1.12rem; font-weight: 750; letter-spacing: -.025em; }
+.featured-collections > .horizontal-scroll { margin: 0 -24px; }
+.featured-collections .horizontal-scroll-header { padding-top: 0; }
+.featured-collections .horizontal-scroll-viewport { padding-top: 13px; }
+.featured-collections .horizontal-scroll-track { gap: 13px; }
+.featured-collections .horizontal-scroll-track > * { flex-basis: 260px; }
+.featured-collection-link:hover { color: #24492b; }
+.featured-collection-card { position: relative; display: flex; min-width: 0; min-height: 132px; align-items: center; justify-content: space-between; overflow: hidden; padding: 17px 14px 15px 18px; border: 1px solid #edf0eb; border-radius: 12px; background: linear-gradient(115deg, #fff 0%, #fafbf9 100%); box-shadow: 0 3px 12px rgb(31 47 32 / 3%); transition: transform .18s ease, box-shadow .18s ease; }
+.featured-collection-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgb(31 47 32 / 8%); }
+.featured-collection-copy { position: relative; z-index: 1; min-width: 0; max-width: 62%; }
+.featured-collection-copy h3 { overflow: hidden; margin: 0 0 5px; color: #283029; font-size: .87rem; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+.featured-collection-copy p { min-height: 30px; margin: 0 0 6px; color: #707970; font-size: .69rem; line-height: 1.35; }
+.featured-collection-link { color: #426f3b; font-size: .71rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.featured-collection-visual { position: relative; display: grid; width: 78px; height: 78px; flex: 0 0 78px; margin-left: -3px; place-items: center; border-radius: 50%; }
+.featured-collection-visual .bi { position: relative; z-index: 1; color: #435c3a; font-size: 2.35rem; filter: drop-shadow(0 4px 3px rgb(35 48 30 / 13%)); }
+.featured-collection-orbit { position: absolute; width: 54px; height: 54px; border: 1px solid rgb(62 89 57 / 12%); border-radius: 50%; }
+.tone-peach { background: radial-gradient(circle at 35% 30%, #fff7ef, #f7e7dc); }
+.tone-green { background: radial-gradient(circle at 35% 30%, #f2f7eb, #e3ecd9); }
+.tone-gold { background: radial-gradient(circle at 35% 30%, #fff9e9, #f2ebd6); }
+.tone-blue { background: radial-gradient(circle at 35% 30%, #f0f6f5, #dfeceb); }
+.tone-peach .bi { color: #a9633e; }
+.tone-gold .bi { color: #94743a; }
+.tone-blue .bi { color: #53786c; }
+.featured-collections a:focus-visible { outline: 2px solid #56854c; outline-offset: 3px; border-radius: 2px; }
+@media (max-width: 575.98px) {
+  .featured-collections { margin: 21px 0 6px; }
+  .featured-collections > .horizontal-scroll { margin: 0 -16px; }
+  .featured-collections .horizontal-scroll-track > * { flex-basis: 245px; }
+  .featured-collections .horizontal-scroll-track { gap: 9px; }
+  .featured-collection-card { min-height: 126px; padding: 13px 9px 12px 12px; }
+  .featured-collection-copy { max-width: 68%; }
+  .featured-collection-copy h3 { font-size: .77rem; }
+  .featured-collection-copy p { font-size: .64rem; }
+  .featured-collection-visual { width: 56px; height: 56px; flex-basis: 56px; }
+  .featured-collection-visual .bi { font-size: 1.8rem; }
+  .featured-collection-orbit { width: 42px; height: 42px; }
+}
