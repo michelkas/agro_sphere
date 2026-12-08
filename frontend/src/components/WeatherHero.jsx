@@ -71,14 +71,25 @@ export default function WeatherHero() {
         <div
           className="weather-hero-visual"
           role="img"
-          aria-label={`Données de démonstration : ${slide.condition}, ${slide.temperature} degrés, pluie ${slide.rain}, vent ${slide.wind}`}
+          aria-label={
+            `Données de démonstration : ${slide.condition}, ${slide.temperature} degrés, ` +
+            `pluie ${slide.rain}, vent ${slide.wind}`
+          }
         >
           <div className="weather-hero-halo" aria-hidden="true" />
           <div className="weather-field-lines" aria-hidden="true" />
-          <div className="weather-hero-caption"><span className="weather-live-dot" /> STATION AGRICOLE <span className="weather-caption-divider">/</span> DÉMO</div>
+          <div className="weather-hero-caption">
+            <span className="weather-live-dot" /> STATION AGRICOLE{' '}
+            <span className="weather-caption-divider">/</span> DÉMO
+          </div>
 
           <div className="weather-data-card weather-data-main" aria-hidden="true">
-            <div className="weather-data-heading"><span className="weather-data-icon"><i className={`bi ${slide.icon}`} /></span><span>{slide.condition}</span></div>
+            <div className="weather-data-heading">
+              <span className="weather-data-icon">
+                <i className={`bi ${slide.icon}`} />
+              </span>
+              <span>{slide.condition}</span>
+            </div>
             <div className="weather-temperature">{slide.temperature}<span>°C</span></div>
             <div className="weather-location"><i className="bi bi-geo-alt-fill" /> Votre parcelle</div>
             <div className="weather-data-divider" />
@@ -99,11 +110,18 @@ export default function WeatherHero() {
             <span className="station-ground" />
           </div>
 
-          <div className="weather-demo-note"><i className="bi bi-info-circle" aria-hidden="true" /> Valeurs illustratives</div>
+          <div className="weather-demo-note">
+            <i className="bi bi-info-circle" aria-hidden="true" /> Valeurs illustratives
+          </div>
         </div>
 
         <div className="weather-hero-controls" aria-label="Navigation du carrousel">
-          <button type="button" className="weather-hero-arrow" aria-label="Diapositive précédente" onClick={() => moveTo(activeIndex - 1)}>
+          <button
+            type="button"
+            className="weather-hero-arrow"
+            aria-label="Diapositive précédente"
+            onClick={() => moveTo(activeIndex - 1)}
+          >
             <i className="bi bi-arrow-left" aria-hidden="true" />
           </button>
           <div className="weather-hero-pagination" role="group" aria-label="Choisir une diapositive">
@@ -118,8 +136,15 @@ export default function WeatherHero() {
               />
             ))}
           </div>
-          <span className="weather-hero-count" aria-hidden="true">0{activeIndex + 1}<span>/</span>0{slides.length}</span>
-          <button type="button" className="weather-hero-arrow" aria-label="Diapositive suivante" onClick={() => moveTo(activeIndex + 1)}>
+          <span className="weather-hero-count" aria-hidden="true">
+            0{activeIndex + 1}<span>/</span>0{slides.length}
+          </span>
+          <button
+            type="button"
+            className="weather-hero-arrow"
+            aria-label="Diapositive suivante"
+            onClick={() => moveTo(activeIndex + 1)}
+          >
             <i className="bi bi-arrow-right" aria-hidden="true" />
           </button>
         </div>

@@ -1,0 +1,311 @@
+.market-showcase {
+  margin: 0 0 30px;
+}
+
+.market-category-bar {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  min-height: 103px;
+  overflow: hidden;
+  padding: 8px 10px;
+  border: 1px solid #ebe9e1;
+  border-radius: 17px;
+  background: #fbfaf5;
+  box-shadow: 0 7px 20px rgb(49 58 38 / 7%);
+}
+
+.market-category {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px 7px;
+  color: #30352f;
+  font-size: .68rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  transition: background .16s ease, color .16s ease;
+}
+
+.market-category + .market-category::before {
+  position: absolute;
+  top: 15px;
+  bottom: 15px;
+  left: 0;
+  width: 1px;
+  background: #e8e6dc;
+  content: '';
+}
+
+.market-category img {
+  width: 50px;
+  height: 51px;
+  border-radius: 7px;
+  object-fit: cover;
+}
+.market-category:hover {
+  border-radius: 11px;
+  background: #f0f2e9;
+  color: #2e6d36;
+}
+.market-category:focus-visible, .market-promo a:focus-visible {
+  outline: 2px solid #3b7b42;
+  outline-offset: -2px;
+}
+.market-category-all {
+  margin: 0 3px;
+  border-radius: 13px;
+  background: #174522;
+  color: #fff;
+  box-shadow: 0 5px 12px rgb(20 67 32 / 18%);
+}
+.market-category-all:hover {
+  background: #235d30;
+  color: #fff;
+}
+.market-category-all::before {
+  display: none;
+}
+.market-category-all-icon {
+  display: grid;
+  width: 48px;
+  height: 50px;
+  place-items: center;
+  color: #fff;
+  font-size: 1.55rem;
+}
+
+.market-promo-grid {
+  display: grid;
+  grid-template-columns: 1.22fr .88fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+.market-promo {
+  position: relative;
+  display: flex;
+  min-height: 196px;
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 25px 31px;
+  border-radius: 18px;
+  background-color: #183b24;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+}
+
+.market-promo::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: '';
+}
+.market-promo-fresh {
+  background-image:
+    url('https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=1100&q=85');
+  background-position: center 46%;
+}
+.market-promo-fresh::before {
+  background: linear-gradient(90deg, rgb(12 39 21 / 96%) 0%, rgb(15 49 24 / 82%) 40%, rgb(13 45 22 / 10%) 100%);
+}
+.market-promo-deals {
+  align-items: center;
+  background-color: #f1e8d5;
+  background-image: url('https://images.unsplash.com/photo-1606787366850-de6330128bfc?auto=format&fit=crop&w=950&q=85');
+  background-position: center;
+  color: #173c25;
+}
+.market-promo-deals::before {
+  background: linear-gradient(
+    90deg,
+    #f4ecd9 0%,
+    rgb(244 236 217 / 96%) 42%,
+    rgb(244 236 217 / 38%) 71%,
+    rgb(244 236 217 / 4%) 100%
+  );
+}
+.market-promo-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 310px;
+}
+.market-promo-eyebrow {
+  display: block;
+  margin-bottom: 7px;
+  color: #f2d28b;
+  font-size: .65rem;
+  font-weight: 750;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.market-promo h2 {
+  margin: 0 0 7px;
+  color: #fff;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.55rem, 2.4vw, 2.1rem);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.02;
+}
+.market-promo p {
+  max-width: 245px;
+  margin: 0 0 13px;
+  color: rgb(255 255 255 / 88%);
+  font-size: .75rem;
+  line-height: 1.4;
+}
+.market-promo a {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #f1ce7b;
+  color: #382d15;
+  font-size: .66rem;
+  font-weight: 750;
+  text-decoration: none;
+  transition: transform .16s ease, background .16s ease;
+}
+.market-promo a:hover {
+  transform: translateY(-1px);
+  background: #ffdf91;
+  color: #382d15;
+}
+.market-promo-deals .market-promo-eyebrow {
+  color: #658153;
+}
+.market-promo-deals h2 {
+  color: #1a4328;
+}
+.market-promo-deals p {
+  color: #394a3a;
+}
+.market-promo-deals a {
+  background: #1b572d;
+  color: #fff;
+}
+.market-promo-deals a:hover {
+  background: #236c38;
+  color: #fff;
+}
+.market-deal-stamp {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  left: 47%;
+  display: grid;
+  width: 65px;
+  height: 65px;
+  place-content: center;
+  border-radius: 50%;
+  background: #bb2927;
+  box-shadow: 0 5px 12px rgb(100 30 20 / 20%);
+  color: white;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: .73rem;
+  font-weight: 700;
+  line-height: 1.04;
+  text-align: center;
+  transform: rotate(8deg);
+}
+
+@media (max-width: 991.98px) {
+  .market-category-bar {
+    grid-template-columns: repeat(9, minmax(85px, 1fr));
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .market-promo-grid {
+    grid-template-columns: 1.05fr .95fr;
+  }
+  .market-promo {
+    min-height: 185px;
+    padding: 22px;
+  }
+  .market-deal-stamp {
+    left: 50%;
+    width: 56px;
+    height: 56px;
+    font-size: .65rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .market-showcase {
+    margin-bottom: 24px;
+  }
+  .market-category-bar {
+    min-height: 92px;
+    grid-template-columns: repeat(9, 88px);
+    padding: 6px;
+    border-radius: 14px;
+  }
+  .market-category {
+    font-size: .63rem;
+  }
+  .market-category img, .market-category-all-icon {
+    width: 43px;
+    height: 43px;
+  }
+  .market-promo-grid {
+    grid-template-columns: 1fr;
+    gap: 11px;
+    margin-top: 12px;
+  }
+  .market-promo {
+    min-height: 175px;
+    border-radius: 14px;
+  }
+  .market-promo-fresh {
+    background-position: center 50%;
+  }
+  .market-promo h2 {
+    font-size: 1.75rem;
+  }
+  .market-promo-deals {
+    min-height: 165px;
+  }
+  .market-deal-stamp {
+    left: auto;
+    right: 38%;
+  }
+}
+
+@media (max-width: 420px) {
+  .market-promo {
+    min-height: 165px;
+    padding: 19px;
+  }
+  .market-promo-copy {
+    max-width: 250px;
+  }
+  .market-promo p {
+    max-width: 215px;
+    font-size: .69rem;
+  }
+  .market-promo-deals::before {
+    background: linear-gradient(90deg, #f4ecd9 0%, rgb(244 236 217 / 96%) 50%, rgb(244 236 217 / 25%) 100%);
+  }
+  .market-deal-stamp {
+    right: 25%;
+    width: 50px;
+    height: 50px;
+    font-size: .59rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .market-category, .market-promo a {
+    transition: none;
+  }
+}

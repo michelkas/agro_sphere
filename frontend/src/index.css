@@ -1,9 +1,72 @@
 :root {
-  font-family: system-ui, sans-serif;
+  font-family: Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  color-scheme: light;
+  --agro-ink: #26342a;
+  --agro-muted: #68756a;
+  --agro-primary: #28613a;
+  --agro-primary-dark: #1c4b2c;
+  --agro-highlight: #b8d987;
+  --agro-surface: #fff;
+  --agro-page: #f6f7f2;
+  --agro-border: #e3e8df;
+  --agro-shadow: 0 8px 24px rgb(35 54 38 / 7%);
 }
 
-body { min-width: 320px; min-height: 100vh; margin: 0; }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 145px;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--agro-page);
+  color: var(--agro-ink);
+  font-family: inherit;
+}
+
+button, input {
+  font: inherit;
+}
+img {
+  display: block;
+  max-width: 100%;
+}
+#root, .agro-site-shell {
+  min-height: 100vh;
+}
+.agro-site-shell {
+  display: flex;
+  flex-direction: column;
+}
+.agro-site-shell > main {
+  flex: 1 0 auto;
+}
+.agro-home {
+  padding-bottom: 28px;
+}
+.agro-empty-state {
+  margin: 12px 24px 24px;
+  padding: 22px;
+  border: 1px solid var(--agro-border);
+  border-radius: 12px;
+  background: var(--agro-surface);
+  color: #4f5e52;
+  font-size: .95rem;
+  line-height: 1.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

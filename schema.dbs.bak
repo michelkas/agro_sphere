@@ -430,33 +430,33 @@
 	</schema>
 	<diagram_group name="Default" id="48b97b7d-05f2-4829-8d4b-110389c0e191" >
 		<diagram name="Default Diagram" id="2746d6fd-0cbf-4d65-bdc6-4971925f5afa" joined_routing="y" deduced_fks="y" show_page_borders="y" show_relation="fk_name" >
-			<entity schema="agrosphere" name="agricultural_inputs" color="EEEDC1" x="1748" y="855" />
-			<entity schema="agrosphere" name="animal_breeds" color="C1D8EE" x="1919" y="532" />
-			<entity schema="agrosphere" name="animal_feeding_records" color="EED8C1" x="2641" y="494" />
-			<entity schema="agrosphere" name="animal_health_records" color="C1D8EE" x="2185" y="494" />
-			<entity schema="agrosphere" name="animal_species" color="C1D8EE" x="1900" y="342" />
-			<entity schema="agrosphere" name="animals" color="C1D8EE" x="2394" y="171" />
-			<entity schema="agrosphere" name="article -" color="EEC1C1" x="703" y="817" />
-			<entity schema="agrosphere" name="article_image -" color="EEC1C1" x="893" y="950" />
-			<entity schema="agrosphere" name="cart -" color="EEC1C1" x="437" y="323" />
-			<entity schema="agrosphere" name="cart_items -" color="EEC1C1" x="1045" y="494" />
-			<entity schema="agrosphere" name="categories -" color="EEC1C1" x="437" y="931" />
-			<entity schema="agrosphere" name="crop_cycles" color="EED8C1" x="1387" y="532" />
-			<entity schema="agrosphere" name="crop_types" color="C1D8EE" x="1292" y="798" />
-			<entity schema="agrosphere" name="delivery -" color="EEC1C1" x="703" y="171" />
-			<entity schema="agrosphere" name="farm_plots" color="EEC1EB" x="1235" y="342" />
-			<entity schema="agrosphere" name="farms" color="EEEDC1" x="1349" y="76" />
-			<entity schema="agrosphere" name="harvests" color="C9EEC1" x="1463" y="798" />
-			<entity schema="agrosphere" name="input_usage" color="EEC1EB" x="1691" y="570" />
-			<entity schema="agrosphere" name="livestock_farms" color="EEC1C6" x="1672" y="114" />
-			<entity schema="agrosphere" name="order_item -" color="EEC1C1" x="665" y="380" />
-			<entity schema="agrosphere" name="orders -" color="EEC1C1" x="437" y="513" />
-			<entity schema="agrosphere" name="payment -" color="EEC1C1" x="969" y="133" />
-			<entity schema="agrosphere" name="profiles -" color="EEC1C1" x="95" y="494" />
-			<entity schema="agrosphere" name="role -" color="EEC1C1" x="57" y="342" />
-			<entity schema="agrosphere" name="stock -" color="EEC1C1" x="722" y="608" />
-			<entity schema="agrosphere" name="user -" color="EEC1C1" x="133" y="57" />
-			<entity schema="agrosphere" name="vaccinations" color="C1D8EE" x="2394" y="494" />
+			<entity schema="agrosphere" name="agricultural_inputs" color="EEEDC1" x="1767" y="836" />
+			<entity schema="agrosphere" name="animal_breeds" color="C1D8EE" x="1938" y="513" />
+			<entity schema="agrosphere" name="animal_feeding_records" color="EED8C1" x="2660" y="475" />
+			<entity schema="agrosphere" name="animal_health_records" color="C1D8EE" x="2204" y="475" />
+			<entity schema="agrosphere" name="animal_species" color="C1D8EE" x="1919" y="323" />
+			<entity schema="agrosphere" name="animals" color="C1D8EE" x="2413" y="152" />
+			<entity schema="agrosphere" name="article -" color="EEC1C1" x="551" y="741" />
+			<entity schema="agrosphere" name="article_image -" color="EEC1C1" x="779" y="874" />
+			<entity schema="agrosphere" name="cart -" color="EEC1C1" x="285" y="304" />
+			<entity schema="agrosphere" name="cart_items -" color="EEC1C1" x="817" y="399" />
+			<entity schema="agrosphere" name="categories -" color="EEC1C1" x="342" y="893" />
+			<entity schema="agrosphere" name="crop_cycles" color="EED8C1" x="1406" y="513" />
+			<entity schema="agrosphere" name="crop_types" color="C1D8EE" x="1311" y="779" />
+			<entity schema="agrosphere" name="delivery -" color="EEC1C1" x="532" y="209" />
+			<entity schema="agrosphere" name="farm_plots" color="EEC1EB" x="1254" y="323" />
+			<entity schema="agrosphere" name="farms" color="EEEDC1" x="1368" y="57" />
+			<entity schema="agrosphere" name="harvests" color="C9EEC1" x="1482" y="779" />
+			<entity schema="agrosphere" name="input_usage" color="EEC1EB" x="1710" y="551" />
+			<entity schema="agrosphere" name="livestock_farms" color="EEC1C6" x="1691" y="95" />
+			<entity schema="agrosphere" name="order_item -" color="EEC1C1" x="570" y="437" />
+			<entity schema="agrosphere" name="orders -" color="EEC1C1" x="304" y="494" />
+			<entity schema="agrosphere" name="payment -" color="EEC1C1" x="798" y="133" />
+			<entity schema="agrosphere" name="profiles -" color="EEC1C1" x="57" y="456" />
+			<entity schema="agrosphere" name="role -" color="EEC1C1" x="76" y="323" />
+			<entity schema="agrosphere" name="stock -" color="EEC1C1" x="741" y="589" />
+			<entity schema="agrosphere" name="user -" color="EEC1C1" x="304" y="76" />
+			<entity schema="agrosphere" name="vaccinations" color="C1D8EE" x="2413" y="475" />
 		</diagram>
 	</diagram_group>
 </project>

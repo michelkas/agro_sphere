@@ -1,13 +1,112 @@
-.featured-product-card { position: relative; display: flex; min-width: 0; height: 102px; align-items: center; gap: 10px; padding: 8px; border: 1px solid #26262d; border-radius: 8px; background: linear-gradient(110deg, #111116, #17171e); color: #f5f4f8; }
-.featured-product-image-wrap { position: relative; display: grid; width: 60px; height: 78px; flex: 0 0 60px; place-items: center; overflow: hidden; border-radius: 5px; background: #24232c; }
-.featured-product-rank { position: absolute; z-index: 1; top: 3px; left: 5px; color: #fff; font-size: .85rem; font-weight: 800; line-height: 1; text-shadow: 0 1px 3px #000; }
-.featured-product-image { width: 100%; height: 100%; object-fit: cover; opacity: .84; }
-.featured-product-info { min-width: 0; flex: 1; align-self: stretch; padding-top: 2px; }
-.featured-product-category { overflow: hidden; margin: 0 0 2px; color: #ad81ff; font-size: .53rem; font-weight: 750; letter-spacing: .045em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
-.featured-product-info h3 { display: -webkit-box; overflow: hidden; margin: 0 0 5px; color: #f4f2f7; font-size: .67rem; font-weight: 700; line-height: 1.15; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.featured-product-prices { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; }
-.featured-product-prices strong { color: #fff; font-size: .59rem; font-weight: 700; }
-.featured-product-prices del { color: #98949f; font-size: .5rem; }
-.featured-product-add { display: grid; width: 23px; height: 23px; flex: 0 0 23px; place-items: center; align-self: flex-end; padding: 0; border: 0; border-radius: 5px; background: #5933d5; color: #fff; font-size: .83rem; cursor: pointer; transition: background .18s ease, transform .18s ease; }
-.featured-product-add:hover { transform: translateY(-1px); background: #704deb; }
-.featured-product-add:focus-visible { outline: 2px solid #c5b2ff; outline-offset: 2px; }
+.featured-product-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  height: 102px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid #e3e8df;
+  border-radius: 10px;
+  background: #fff;
+  color: #26342a;
+}
+.featured-product-image-wrap {
+  position: relative;
+  display: grid;
+  width: 60px;
+  height: 78px;
+  flex: 0 0 60px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #edf2e9;
+}
+.featured-product-rank {
+  position: absolute;
+  z-index: 1;
+  top: 4px;
+  left: 4px;
+  display: grid;
+  min-width: 19px;
+  height: 19px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(17 41 29 / 86%);
+  color: #fff;
+  font-size: .6rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.featured-product-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.featured-product-info {
+  min-width: 0;
+  flex: 1;
+  align-self: stretch;
+  padding-top: 2px;
+}
+.featured-product-category {
+  overflow: hidden;
+  margin: 0 0 2px;
+  color: #647862;
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .025em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.featured-product-info h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0 0 5px;
+  color: #26342a;
+  font-size: .74rem;
+  font-weight: 700;
+  line-height: 1.2;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.featured-product-prices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+}
+.featured-product-prices strong {
+  color: #28613a;
+  font-size: .69rem;
+  font-weight: 750;
+}
+.featured-product-prices del {
+  color: #68756a;
+  font-size: .61rem;
+}
+.featured-product-add {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  align-self: flex-end;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: #28613a;
+  color: #fff;
+  font-size: .9rem;
+  cursor: pointer;
+  transition: background .18s ease, transform .18s ease;
+}
+.featured-product-add:hover {
+  transform: translateY(-1px);
+  background: #1c4b2c;
+}
+.featured-product-add:focus-visible {
+  outline: 2px solid #79a753;
+  outline-offset: 2px;
+}

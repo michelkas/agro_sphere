@@ -1,101 +1,101 @@
-import { useRef, useState } from "react";
-import "./card.css";
+import { useRef, useState } from 'react'
+import './card.css'
 
-const SEUIL_GLISSEMENT = 50; // px pour changer de photo
-const SEUIL_CLIC = 8; // en dessous, le geste est un clic
+const SEUIL_GLISSEMENT = 50 // px pour changer de photo
+const SEUIL_CLIC = 8 // en dessous, le geste est un clic
 
 export default function ProductCard({
   images = [],
   titre,
   prix,
   ancienPrix,
-  devise = "FC",
+  devise = 'FC',
   note, // sur 5
   avis, // nombre d'avis
   details = [], // [{ label, valeur }]
   onVoir,
   onAjouterPanier,
 }) {
-  const [index, setIndex] = useState(0);
-  const [ouvert, setOuvert] = useState(false);
-  const [decalage, setDecalage] = useState(0);
-  const [etat, setEtat] = useState("libre"); // libre | envoi | ajoute | erreur
-  const depart = useRef(null);
+  const [index, setIndex] = useState(0)
+  const [ouvert, setOuvert] = useState(false)
+  const [decalage, setDecalage] = useState(0)
+  const [etat, setEtat] = useState('libre') // libre | envoi | ajoute | erreur
+  const depart = useRef(null)
 
   // Accepte une fonction synchrone ou asynchrone (appel API)
   const ajouter = async () => {
-    setEtat("envoi");
+    setEtat('envoi')
     try {
-      await onAjouterPanier?.();
-      setEtat("ajoute");
+      await onAjouterPanier?.()
+      setEtat('ajoute')
     } catch {
-      setEtat("erreur");
+      setEtat('erreur')
     }
-    setTimeout(() => setEtat("libre"), 1500);
-  };
+    setTimeout(() => setEtat('libre'), 1500)
+  }
 
-  const dernier = Math.max(images.length - 1, 0);
-  const actif = Math.min(index, dernier);
-  const aller = (i) => setIndex(Math.max(0, Math.min(i, dernier)));
+  const dernier = Math.max(images.length - 1, 0)
+  const actif = Math.min(index, dernier)
+  const aller = (i) => setIndex(Math.max(0, Math.min(i, dernier)))
 
   const debut = (e) => {
-    if (e.button !== 0) return;
-    depart.current = { x: e.clientX, y: e.clientY, bouge: false };
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
+    if (e.button !== 0) return
+    depart.current = { x: e.clientX, y: e.clientY, bouge: false }
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
 
   const deplacement = (e) => {
-    const d = depart.current;
-    if (!d) return;
-    const dx = e.clientX - d.x;
-    if (Math.hypot(dx, e.clientY - d.y) > SEUIL_CLIC) d.bouge = true;
+    const d = depart.current
+    if (!d) return
+    const dx = e.clientX - d.x
+    if (Math.hypot(dx, e.clientY - d.y) > SEUIL_CLIC) d.bouge = true
     // Résistance sur la première et la dernière photo
-    const auBord = (actif === 0 && dx > 0) || (actif === dernier && dx < 0);
-    setDecalage(auBord ? dx / 3 : dx);
-  };
+    const auBord = (actif === 0 && dx > 0) || (actif === dernier && dx < 0)
+    setDecalage(auBord ? dx / 3 : dx)
+  }
 
   const fin = (e) => {
-    const d = depart.current;
-    if (!d) return;
-    depart.current = null;
-    setDecalage(0);
-    const dx = e.clientX - d.x;
-    if (!d.bouge) setOuvert(true);
-    else if (Math.abs(dx) > SEUIL_GLISSEMENT) aller(actif + (dx < 0 ? 1 : -1));
-  };
+    const d = depart.current
+    if (!d) return
+    depart.current = null
+    setDecalage(0)
+    const dx = e.clientX - d.x
+    if (!d.bouge) setOuvert(true)
+    else if (Math.abs(dx) > SEUIL_GLISSEMENT) aller(actif + (dx < 0 ? 1 : -1))
+  }
 
   const annuler = () => {
-    depart.current = null;
-    setDecalage(0);
-  };
+    depart.current = null
+    setDecalage(0)
+  }
 
   const clavier = (e) => {
-    if (e.key === "ArrowRight") aller(actif + 1);
-    else if (e.key === "ArrowLeft") aller(actif - 1);
-    else if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      setOuvert(true);
+    if (e.key === 'ArrowRight') aller(actif + 1)
+    else if (e.key === 'ArrowLeft') aller(actif - 1)
+    else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      setOuvert(true)
     }
-  };
+  }
 
   const formater = (montant) =>
-    typeof montant === "number"
-      ? new Intl.NumberFormat("fr-CD", {
-          style: "currency",
-          currency: devise,
-          minimumFractionDigits: 0,
-          maximumFractionDigits: 2,
-        }).format(montant)
-      : montant;
+    typeof montant === 'number'
+      ? new Intl.NumberFormat('fr-CD', {
+        style: 'currency',
+        currency: devise,
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+      }).format(montant)
+      : montant
 
   // La remise est calculée à partir des deux prix (numériques)
-  const enPromo = typeof prix === "number" && typeof ancienPrix === "number" && ancienPrix > prix;
-  const remise = enPromo ? Math.round((1 - prix / ancienPrix) * 100) : 0;
+  const enPromo = typeof prix === 'number' && typeof ancienPrix === 'number' && ancienPrix > prix
+  const remise = enPromo ? Math.round((1 - prix / ancienPrix) * 100) : 0
 
   return (
     <article
       className="pc card w-100 shadow-sm overflow-hidden"
-      onKeyDown={(e) => e.key === "Escape" && setOuvert(false)}
+      onKeyDown={(e) => e.key === 'Escape' && setOuvert(false)}
     >
       <div className="pc-media position-relative">
         <div
@@ -112,7 +112,7 @@ export default function ProductCard({
           onClick={(e) => e.detail === 0 && setOuvert(true)}
         >
           <div
-            className={`pc-piste d-flex h-100${decalage ? " pc-piste--glisse" : ""}`}
+            className={`pc-piste d-flex h-100${decalage ? ' pc-piste--glisse' : ''}`}
             style={{ transform: `translateX(calc(${-actif * 100}% + ${decalage}px))` }}
           >
             {images.map((src, i) => (
@@ -139,7 +139,7 @@ export default function ProductCard({
               <button
                 key={i}
                 type="button"
-                className={`border-0 bg-transparent p-0${i === actif ? " actif" : ""}`}
+                className={`border-0 bg-transparent p-0${i === actif ? ' actif' : ''}`}
                 aria-label={`Photo ${i + 1}`}
                 aria-current={i === actif}
                 onClick={() => aller(i)}
@@ -156,7 +156,7 @@ export default function ProductCard({
           <strong>{formater(prix)}</strong>
         </p>
         <div className="d-flex align-items-center justify-content-between gap-2">
-          {typeof note === "number" ? (
+          {typeof note === 'number' ? (
             <span className="d-flex align-items-center gap-1" role="img" aria-label={`Note : ${note} sur 5`}>
               <span className="pc-etoiles position-relative text-nowrap">
                 <span
@@ -176,15 +176,15 @@ export default function ProductCard({
             type="button"
             className="pc-panier btn d-flex align-items-center justify-content-center p-0"
             aria-label={`Ajouter ${titre} au panier`}
-            disabled={etat !== "libre"}
+            disabled={etat !== 'libre'}
             onClick={ajouter}
           >
-            {etat === "envoi" ? (
+            {etat === 'envoi' ? (
               <span className="spinner-border spinner-border-sm" aria-hidden="true" />
-            ) : etat === "ajoute" ? (
-              "✓"
-            ) : etat === "erreur" ? (
-              "!"
+            ) : etat === 'ajoute' ? (
+              '✓'
+            ) : etat === 'erreur' ? (
+              '!'
             ) : (
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                 <circle cx="9" cy="20" r="1.5" />
@@ -195,14 +195,17 @@ export default function ProductCard({
           </button>
           {/* Annonce pour les lecteurs d'écran */}
           <span className="visually-hidden" aria-live="polite">
-            {{ libre: "", envoi: "Ajout…", ajoute: "Ajouté au panier", erreur: "Échec de l'ajout" }[etat]}
+            {{ libre: '', envoi: 'Ajout…', ajoute: 'Ajouté au panier', erreur: "Échec de l'ajout" }[etat]}
           </span>
         </div>
       </div>
 
       {/* Panneau de détails : un clic hors du bouton « Voir » le referme */}
       <div
-        className={`pc-details${ouvert ? " ouvert" : ""} position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-end gap-2 p-3 text-bg-dark`}
+        className={
+          `pc-details${ouvert ? ' ouvert' : ''} position-absolute top-0 start-0 w-100 h-100 ` +
+          'd-flex flex-column justify-content-end gap-2 p-3 text-bg-dark'
+        }
         onClick={() => setOuvert(false)}
       >
         <button
@@ -225,13 +228,13 @@ export default function ProductCard({
           type="button"
           className="btn btn-light fw-semibold flex-shrink-0"
           onClick={(e) => {
-            e.stopPropagation();
-            onVoir?.();
+            e.stopPropagation()
+            onVoir?.()
           }}
         >
           Voir
         </button>
       </div>
     </article>
-  );
+  )
 }

@@ -3,10 +3,34 @@ import HorizontalScroll from '../scroll/HorizontalScroll.jsx'
 import './featuredCollections.css'
 
 const defaultCollections = [
-  { title: 'Fruits du marché', description: 'La fraîcheur de saison', href: '#produits', icon: 'bi-apple', tone: 'peach' },
-  { title: 'Légumes frais', description: 'Cultivés près de chez vous', href: '#produits', icon: 'bi-basket2', tone: 'green' },
-  { title: 'Céréales & graines', description: 'Les essentiels du terroir', href: '#produits', icon: 'bi-moisture', tone: 'gold' },
-  { title: 'Marché local', description: 'Découvrez nos producteurs', href: '#produits', icon: 'bi-shop', tone: 'blue' },
+  {
+    title: 'Fruits du marché',
+    description: 'La fraîcheur de saison',
+    href: '#produits',
+    icon: 'bi-apple',
+    tone: 'peach',
+  },
+  {
+    title: 'Légumes frais',
+    description: 'Cultivés près de chez vous',
+    href: '#produits',
+    icon: 'bi-basket2',
+    tone: 'green',
+  },
+  {
+    title: 'Céréales & graines',
+    description: 'Les essentiels du terroir',
+    href: '#produits',
+    icon: 'bi-moisture',
+    tone: 'gold',
+  },
+  {
+    title: 'Marché local',
+    description: 'Découvrez nos producteurs',
+    href: '#produits',
+    icon: 'bi-shop',
+    tone: 'blue',
+  },
 ]
 
 /** Grille réutilisable de collections mises en avant. */

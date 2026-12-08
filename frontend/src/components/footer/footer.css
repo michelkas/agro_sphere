@@ -1,0 +1,235 @@
+.agro-footer {
+  --footer-ink: #f3f6f1;
+  --footer-muted: #b3c1b6;
+  margin-top: 42px;
+  background: #10271b;
+  color: var(--footer-ink);
+}
+
+.agro-footer-container {
+  width: min(100% - 64px, 1440px);
+  margin: 0 auto;
+}
+.agro-footer-main {
+  display: grid;
+  grid-template-columns: minmax(210px, 1.4fr) repeat(3, minmax(135px, .9fr)) minmax(185px, 1.15fr);
+  gap: clamp(20px, 3vw, 46px);
+  padding: 38px 0 30px;
+}
+.agro-footer-intro {
+  max-width: 275px;
+}
+.agro-footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 750;
+  letter-spacing: -.06em;
+  text-decoration: none;
+}
+.agro-footer-brand:hover {
+  color: #fff;
+}
+.agro-footer-brand > span:last-child > span {
+  color: #bfdf8e;
+}
+.agro-footer-mark {
+  position: relative;
+  display: inline-block;
+  width: 25px;
+  height: 25px;
+}
+.agro-footer-mark i {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  width: 26px;
+  height: 5px;
+  border-radius: 8px;
+  background: #bfdf8e;
+  transform: rotate(45deg);
+}
+.agro-footer-mark i + i {
+  transform: rotate(-45deg);
+}
+.agro-footer-intro > p {
+  max-width: 260px;
+  margin: 13px 0 16px;
+  color: var(--footer-muted);
+  font-size: .76rem;
+  line-height: 1.6;
+}
+.agro-footer-socials {
+  display: flex;
+  gap: 8px;
+}
+.agro-footer-socials a {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 19%);
+  border-radius: 50%;
+  color: #dbe6dc;
+  font-size: .85rem;
+  text-decoration: none;
+  transition: background .16s ease, color .16s ease;
+}
+.agro-footer-socials a:hover {
+  border-color: #bfdf8e;
+  background: #bfdf8e;
+  color: #142b1d;
+}
+.agro-footer-links, .agro-footer-payments {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.agro-footer h2 {
+  margin: 3px 0 13px;
+  color: #f5f7f3;
+  font-size: .75rem;
+  font-weight: 700;
+}
+.agro-footer-links a {
+  margin: 0 0 8px;
+  color: var(--footer-muted);
+  font-size: .73rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.agro-footer-links a:hover, .agro-footer-bottom a:hover {
+  color: #d2eca8;
+  text-decoration: underline;
+}
+.agro-footer-payments > p {
+  max-width: 190px;
+  margin: -3px 0 12px;
+  color: var(--footer-muted);
+  font-size: .72rem;
+  line-height: 1.5;
+}
+.agro-payment-methods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.agro-payment-methods span {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  border: 1px solid rgb(255 255 255 / 19%);
+  border-radius: 4px;
+  background: rgb(255 255 255 / 5%);
+  color: #e2e9e2;
+  font-size: .66rem;
+  white-space: nowrap;
+}
+.agro-payment-methods .bi {
+  color: #bfdf8e;
+  font-size: .72rem;
+}
+.agro-footer-bottom {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  border-top: 1px solid rgb(255 255 255 / 13%);
+  color: #b3c1b6;
+  font-size: .67rem;
+}
+.agro-footer-bottom p {
+  margin: 0;
+}
+.agro-footer-bottom > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+.agro-footer-bottom a {
+  color: #b7c4b9;
+  text-decoration: none;
+}
+.agro-footer-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.agro-footer-location .bi {
+  color: #bfdf8e;
+}
+.agro-footer a:focus-visible {
+  outline: 2px solid #bfdf8e;
+  outline-offset: 3px;
+}
+
+@media (max-width: 1100px) {
+  .agro-footer-main {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .agro-footer-intro {
+    grid-column: span 2;
+  }
+  .agro-footer-payments {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .agro-footer-container {
+    width: min(100% - 36px, 1440px);
+  }
+  .agro-footer-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 27px 20px;
+    padding: 31px 0 24px;
+  }
+  .agro-footer-intro {
+    grid-column: 1 / -1;
+    max-width: 100%;
+  }
+  .agro-footer-intro > p {
+    max-width: 380px;
+  }
+  .agro-footer-payments {
+    grid-column: 1 / -1;
+  }
+  .agro-footer-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+    padding: 15px 0;
+  }
+  .agro-footer-bottom > div {
+    justify-content: flex-start;
+    gap: 10px 15px;
+  }
+}
+
+@media (max-width: 420px) {
+  .agro-footer-container {
+    width: min(100% - 28px, 1440px);
+  }
+  .agro-footer-main {
+    column-gap: 14px;
+  }
+  .agro-footer h2 {
+    font-size: .71rem;
+  }
+  .agro-footer-links a {
+    font-size: .7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agro-footer-socials a {
+    transition: none;
+  }
+}

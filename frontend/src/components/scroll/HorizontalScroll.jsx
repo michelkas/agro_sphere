@@ -1,14 +1,16 @@
-import { useRef } from 'react'
+import { useId, useRef } from 'react'
 import './HorizontalScroll.css'
 
 export default function HorizontalScroll({
   children,
+  title,
   label = 'Voir tout',
   ariaLabel = 'Contenu défilant',
   itemWidth = 230,
   onViewAll,
   viewAllHref,
 }) {
+  const headingId = useId()
   const scrollRef = useRef(null)
   const dragRef = useRef(null)
   const draggedClickRef = useRef(false)
@@ -41,8 +43,13 @@ export default function HorizontalScroll({
   }
 
   return (
-    <section className="horizontal-scroll">
+    <section
+      className={`horizontal-scroll${title ? ' horizontal-scroll--titled' : ''}`}
+      aria-labelledby={title ? headingId : undefined}
+      aria-label={title ? undefined : ariaLabel}
+    >
       <header className="horizontal-scroll-header">
+        {title ? <h2 className="horizontal-scroll-heading" id={headingId}>{title}</h2> : null}
         <a
           className="horizontal-scroll-view-all"
           href={viewAllHref || '#'}
@@ -74,7 +81,9 @@ export default function HorizontalScroll({
       </header>
       <div
         className="horizontal-scroll-viewport"
+        role="region"
         aria-label={ariaLabel}
+        tabIndex={0}
         ref={scrollRef}
         onPointerDown={startDrag}
         onPointerMove={moveDrag}
