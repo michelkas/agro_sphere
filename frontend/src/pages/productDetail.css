@@ -78,6 +78,17 @@
   height: 100%;
   object-fit: cover;
 }
+.pd-image-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: #68756a;
+  font-size: .9rem;
+}
+.pd-image-placeholder .bi {
+  font-size: 2.5rem;
+}
 .pd-thumbnails {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 100px));
@@ -173,6 +184,10 @@
 .pd-price span {
   color: #68756a;
   font-size: .8rem;
+}
+.pd-price del {
+  color: #7d867f;
+  font-size: .82rem;
 }
 
 .pd-formats {
@@ -318,6 +333,11 @@
 }
 .pd-add-cart:hover {
   background: var(--agro-primary-dark);
+}
+.pd-add-cart:disabled {
+  border-color: #9ca69e;
+  background: #9ca69e;
+  cursor: not-allowed;
 }
 .pd-favorite {
   display: grid;

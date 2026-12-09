@@ -1,5 +1,18 @@
 # React + Vite
 
+## Services HTTP du projet
+
+La configuration de l'API, les appels publics et authentifiés, ainsi que des exemples React sont décrits dans [src/services/README.md](src/services/README.md).
+
+Pour lancer le frontend :
+
+```sh
+npm install
+npm run dev
+```
+
+Le frontend lit `VITE_API_URL` depuis `frontend/.env`. Redémarrez le serveur Vite après avoir modifié cette variable.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

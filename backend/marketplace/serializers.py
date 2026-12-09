@@ -29,6 +29,13 @@ class StockSerializer(serializers.ModelSerializer):
 class ArticleSerializer(serializers.ModelSerializer):
     seller = serializers.CharField(source="user.username", read_only=True)
     category_name = serializers.CharField(source="category.name", read_only=True)
+    discount_percentage = serializers.IntegerField(
+        source="discounte_percentage",
+        min_value=0,
+        max_value=100,
+        required=False,
+    )
+    discounted_price = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
     images = ArticleImageSerializer(many=True, read_only=True)
     stock = StockSerializer(read_only=True)
     in_stock = serializers.ReadOnlyField()
@@ -39,7 +46,7 @@ class ArticleSerializer(serializers.ModelSerializer):
         fields = (
             
                 "id", "user", "seller", 
-                "name", "unit_price", "unit_measure", 
+                "name", "unit_price", "discount_percentage", "discounted_price", "unit_measure", 
                 "category", "category_name", "description", 
                 "image", "images", "status", "reference", 
                 "is_available", "in_stock", "can_be_purchased", 

@@ -1,60 +1,43 @@
 import './categoryPromotions.css'
-
-const categories = [
-  {
-    label: 'Tous les rayons',
-    image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=160&q=75',
-  },
-  {
-    label: 'Fruits & légumes',
-    image: 'https://images.unsplash.com/photo-1619566636858-adf3ef46400b?auto=format&fit=crop&w=160&q=75',
-  },
-  {
-    label: 'Lait & œufs',
-    image: 'https://images.unsplash.com/photo-1518569656558-1f25e69d93d7?auto=format&fit=crop&w=160&q=75',
-  },
-  {
-    label: 'Viandes & poissons',
-    image: 'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?auto=format&fit=crop&w=160&q=75',
-  },
-  {
-    label: 'Boulangerie',
-    image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=160&q=75',
-  },
-  {
-    label: 'Boissons',
-    image: 'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=160&q=75',
-  },
-  {
-    label: 'Surgelés',
-    image: 'https://images.unsplash.com/photo-1498498033378-3c6c08e93d79?auto=format&fit=crop&w=160&q=75',
-  },
-  {
-    label: 'Épicerie',
-    image: 'https://images.unsplash.com/photo-1606787366850-de6330128bfc?auto=format&fit=crop&w=160&q=75',
-  },
-  {
-    label: 'Maison & entretien',
-    image: 'https://images.unsplash.com/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=160&q=75',
-  },
-]
+import { useGet } from "../../services/httpService"
 
 export default function CategoryPromotions() {
+  const { data, error, loading } = useGet('/marketplace/categories/')
+  const categories = Array.isArray(data)
+    ? data
+    : Array.isArray(data?.results)
+      ? data.results
+      : []
+
   return (
     <section className="market-showcase" aria-label="Rayons et offres du marché">
       <nav className="market-category-bar" aria-label="Parcourir les catégories">
-        {categories.map((category, index) => (
-          <a
-            className={`market-category${index === 0 ? ' market-category-all' : ''}`}
-            href="#produits"
-            key={category.label}
-          >
-            {index === 0 ? (
-              <span className="market-category-all-icon" aria-hidden="true"><i className="bi bi-grid-fill" /></span>
-            ) : (
+        <a className="market-category market-category-all" href="#produits">
+          <span className="market-category-all-icon" aria-hidden="true">
+            <i className="bi bi-grid-fill" />
+          </span>
+          <span>Toutes</span>
+        </a>
+
+        {loading ? (
+          <p className="market-category-status" role="status">Chargement des catégories...</p>
+        ) : error ? (
+          <p className="market-category-status" role="alert">
+            Impossible de charger les catégories : {error.message}
+          </p>
+
+        ) : categories.length === 0 ? (
+          <p className="market-category-status" role="status">Aucune catégorie disponible.</p>
+        ) : categories.map((category) => (
+          <a className="market-category"  href="#produits"  key={category.id}>
+            {category.image ? (
               <img src={category.image} alt="" loading="lazy" />
+            ) : (
+              <span className="market-category-placeholder" aria-hidden="true">
+                <i className="bi bi-tag-fill" />
+              </span>
             )}
-            <span>{category.label}</span>
+            <span>{category.name}</span>
           </a>
         ))}
       </nav>

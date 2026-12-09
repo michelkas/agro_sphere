@@ -31,16 +31,24 @@ export default function ProductInformation({ product, activeTab, onTabChange }) 
       >
         {activeTab === 'description' ? (
           <>
-            <p>
-              {product.titre} frais, récolté auprès de producteurs locaux et soigneusement sélectionné
-              avant livraison. Savoureux et facile à préparer, il apporte une touche de fraîcheur à
-              vos repas.
-            </p>
-            <ul>
-              <li>Récolté à maturité</li>
-              <li>Préparé et expédié sous 24 heures</li>
-              <li>À conserver au frais après réception</li>
-            </ul>
+            {product.isMarketplaceArticle ? (
+              <p>
+                {product.description?.trim() || 'Le vendeur n’a pas encore ajouté de description.'}
+              </p>
+            ) : (
+              <>
+                <p>
+                  {product.titre} frais, récolté auprès de producteurs locaux et soigneusement sélectionné
+                  avant livraison. Savoureux et facile à préparer, il apporte une touche de fraîcheur à
+                  vos repas.
+                </p>
+                <ul>
+                  <li>Récolté à maturité</li>
+                  <li>Préparé et expédié sous 24 heures</li>
+                  <li>À conserver au frais après réception</li>
+                </ul>
+              </>
+            )}
           </>
         ) : activeTab === 'nutrition' ? (
           <p>
@@ -49,8 +57,21 @@ export default function ProductInformation({ product, activeTab, onTabChange }) 
           </p>
         ) : (
           <div id="pd-reviews" className="pd-review-summary">
-            <strong>★ {product.note ?? 4.8} / 5</strong>
-            <span>Basé sur {product.avis ?? 126} avis de clients.</span>
+            {product.isMarketplaceArticle ? (
+              product.note != null ? (
+                <>
+                  <strong>★ {product.note} / 5</strong>
+                  <span>{product.avis ?? 0} avis de clients.</span>
+                </>
+              ) : (
+                <span>Aucun avis n’a encore été publié pour cet article.</span>
+              )
+            ) : (
+              <>
+                <strong>★ {product.note ?? 4.8} / 5</strong>
+                <span>Basé sur {product.avis ?? 126} avis de clients.</span>
+              </>
+            )}
           </div>
         )}
       </div>

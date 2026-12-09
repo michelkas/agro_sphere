@@ -1,148 +1,221 @@
 import { useRef, useState } from 'react'
 import './card.css'
 
-const SEUIL_GLISSEMENT = 50 // px pour changer de photo
-const SEUIL_CLIC = 8 // en dessous, le geste est un clic
+const SEUIL_GLISSEMENT = 50
+const SEUIL_CLIC = 8
+const PRODUIT_VIDE = {}
 
+/**
+ * Carte de présentation réutilisable. Elle ne charge aucune donnée : le parent
+ * lui passe un produit normalisé et peut fournir les actions `onView` et
+ * `onAddToCart`.
+ *
+ * product = {
+ *   id, title, category, price, oldPrice, currency, unit, images,
+ *   description, rating, reviewCount, available, details: [{ label, value }]
+ * }
+ *
+ * Exemple de conversion d'un article API dans le composant parent :
+ * const product = {
+ *   id: article.id,
+ *   title: article.name,
+ *   category: article.category_name,
+ *   price: article.discounted_price,
+ *   oldPrice: article.discount_percentage > 0 ? article.unit_price : null,
+ *   unit: article.unit_measure,
+ *   images: article.images?.length
+ *     ? article.images.map((image) => image.image).filter(Boolean)
+ *     : [article.image].filter(Boolean),
+ *   description: article.description,
+ *   available: article.can_be_purchased,
+ * };
+ * <ProductCard product={product} onView={() => showArticle(article)} />
+ */
 export default function ProductCard({
-  images = [],
-  titre,
-  prix,
-  ancienPrix,
-  devise = 'FC',
-  note, // sur 5
-  avis, // nombre d'avis
-  details = [], // [{ label, valeur }]
-  onVoir,
-  onAjouterPanier,
+  product = PRODUIT_VIDE,
+  currency = 'CDF',
+  onView,
+  onAddToCart,
 }) {
-  const [index, setIndex] = useState(0)
-  const [ouvert, setOuvert] = useState(false)
-  const [decalage, setDecalage] = useState(0)
-  const [etat, setEtat] = useState('libre') // libre | envoi | ajoute | erreur
-  const depart = useRef(null)
+  const item = product ?? PRODUIT_VIDE
+  const title = item.title ?? 'Article sans nom'
+  const category = item.category
+  const unit = item.unit
+  const description = item.description
+  const images = Array.isArray(item.images)
+    ? item.images.filter((image) => typeof image === 'string' && image.length > 0)
+    : item.image
+      ? [item.image]
+      : []
+  const details = Array.isArray(item.details) ? item.details : []
+  const available = item.available !== false
+  const rating = Number(item.rating)
+  const hasRating = item.rating != null && Number.isFinite(rating)
 
-  // Accepte une fonction synchrone ou asynchrone (appel API)
-  const ajouter = async () => {
-    setEtat('envoi')
+  const [imageIndex, setImageIndex] = useState(0)
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const [dragOffset, setDragOffset] = useState(0)
+  const [cartState, setCartState] = useState('idle')
+  const pointerStart = useRef(null)
+
+  const lastImageIndex = Math.max(images.length - 1, 0)
+  const activeImageIndex = Math.min(imageIndex, lastImageIndex)
+  const goToImage = (index) => setImageIndex(Math.max(0, Math.min(index, lastImageIndex)))
+
+  const formatPrice = (value) => {
+    if (value == null || value === '') return 'Prix non communiqué'
+    const numericValue = Number(value)
+    if (!Number.isFinite(numericValue)) return value
+
+    return new Intl.NumberFormat('fr-CD', {
+      style: 'currency',
+      currency: item.currency ?? currency,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    }).format(numericValue)
+  }
+
+  const oldPrice = Number(item.oldPrice)
+  const price = Number(item.price)
+  const isOnSale = item.oldPrice != null && item.price != null &&
+    Number.isFinite(oldPrice) && Number.isFinite(price) && oldPrice > price
+  const discount = isOnSale ? Math.round((1 - price / oldPrice) * 100) : 0
+
+  const addToCart = async () => {
+    if (!onAddToCart || !available || cartState === 'sending') return
+
+    setCartState('sending')
     try {
-      await onAjouterPanier?.()
-      setEtat('ajoute')
+      await onAddToCart(item)
+      setCartState('added')
     } catch {
-      setEtat('erreur')
+      setCartState('error')
     }
-    setTimeout(() => setEtat('libre'), 1500)
+
+    window.setTimeout(() => setCartState('idle'), 1500)
   }
 
-  const dernier = Math.max(images.length - 1, 0)
-  const actif = Math.min(index, dernier)
-  const aller = (i) => setIndex(Math.max(0, Math.min(i, dernier)))
-
-  const debut = (e) => {
-    if (e.button !== 0) return
-    depart.current = { x: e.clientX, y: e.clientY, bouge: false }
-    e.currentTarget.setPointerCapture(e.pointerId)
+  const startPointer = (event) => {
+    if (event.button !== 0) return
+    pointerStart.current = {
+      x: event.clientX,
+      y: event.clientY,
+      moved: false,
+    }
+    event.currentTarget.setPointerCapture(event.pointerId)
   }
 
-  const deplacement = (e) => {
-    const d = depart.current
-    if (!d) return
-    const dx = e.clientX - d.x
-    if (Math.hypot(dx, e.clientY - d.y) > SEUIL_CLIC) d.bouge = true
-    // Résistance sur la première et la dernière photo
-    const auBord = (actif === 0 && dx > 0) || (actif === dernier && dx < 0)
-    setDecalage(auBord ? dx / 3 : dx)
+  const movePointer = (event) => {
+    const start = pointerStart.current
+    if (!start) return
+
+    const dx = event.clientX - start.x
+    if (Math.hypot(dx, event.clientY - start.y) > SEUIL_CLIC) start.moved = true
+
+    const atEdge = (activeImageIndex === 0 && dx > 0) ||
+      (activeImageIndex === lastImageIndex && dx < 0)
+    setDragOffset(atEdge ? dx / 3 : dx)
   }
 
-  const fin = (e) => {
-    const d = depart.current
-    if (!d) return
-    depart.current = null
-    setDecalage(0)
-    const dx = e.clientX - d.x
-    if (!d.bouge) setOuvert(true)
-    else if (Math.abs(dx) > SEUIL_GLISSEMENT) aller(actif + (dx < 0 ? 1 : -1))
-  }
+  const endPointer = (event) => {
+    const start = pointerStart.current
+    if (!start) return
 
-  const annuler = () => {
-    depart.current = null
-    setDecalage(0)
-  }
+    pointerStart.current = null
+    setDragOffset(0)
+    const dx = event.clientX - start.x
 
-  const clavier = (e) => {
-    if (e.key === 'ArrowRight') aller(actif + 1)
-    else if (e.key === 'ArrowLeft') aller(actif - 1)
-    else if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault()
-      setOuvert(true)
+    if (!start.moved) setDetailsOpen(true)
+    else if (Math.abs(dx) > SEUIL_GLISSEMENT) {
+      goToImage(activeImageIndex + (dx < 0 ? 1 : -1))
     }
   }
 
-  const formater = (montant) =>
-    typeof montant === 'number'
-      ? new Intl.NumberFormat('fr-CD', {
-        style: 'currency',
-        currency: devise,
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 2,
-      }).format(montant)
-      : montant
+  const cancelPointer = () => {
+    pointerStart.current = null
+    setDragOffset(0)
+  }
 
-  // La remise est calculée à partir des deux prix (numériques)
-  const enPromo = typeof prix === 'number' && typeof ancienPrix === 'number' && ancienPrix > prix
-  const remise = enPromo ? Math.round((1 - prix / ancienPrix) * 100) : 0
+  const handleGalleryKeyDown = (event) => {
+    if (event.key === 'ArrowRight') goToImage(activeImageIndex + 1)
+    else if (event.key === 'ArrowLeft') goToImage(activeImageIndex - 1)
+    else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      setDetailsOpen(true)
+    }
+  }
+
+  const handleView = (event) => {
+    event.stopPropagation()
+    if (onView) onView(item)
+    else setDetailsOpen(false)
+  }
 
   return (
     <article
-      className="pc card w-100 shadow-sm overflow-hidden"
-      onKeyDown={(e) => e.key === 'Escape' && setOuvert(false)}
+      className="pc card w-100 h-100 shadow-sm overflow-hidden"
+      onKeyDown={(event) => event.key === 'Escape' && setDetailsOpen(false)}
     >
       <div className="pc-media position-relative">
         <div
           className="pc-viewport h-100"
           role="button"
-          tabIndex={ouvert ? -1 : 0}
-          aria-label={`${titre} : photo ${actif + 1} sur ${images.length}. Afficher les détails`}
-          onPointerDown={debut}
-          onPointerMove={deplacement}
-          onPointerUp={fin}
-          onPointerCancel={annuler}
-          onKeyDown={clavier}
-          // Activation par lecteur d'écran (clic sans pointeur)
-          onClick={(e) => e.detail === 0 && setOuvert(true)}
+          tabIndex={detailsOpen ? -1 : 0}
+          aria-label={images.length
+            ? `${title} : photo ${activeImageIndex + 1} sur ${images.length}. Afficher les détails`
+            : `Afficher les détails de ${title}`}
+          onPointerDown={startPointer}
+          onPointerMove={movePointer}
+          onPointerUp={endPointer}
+          onPointerCancel={cancelPointer}
+          onKeyDown={handleGalleryKeyDown}
+          onClick={(event) => event.detail === 0 && setDetailsOpen(true)}
         >
-          <div
-            className={`pc-piste d-flex h-100${decalage ? ' pc-piste--glisse' : ''}`}
-            style={{ transform: `translateX(calc(${-actif * 100}% + ${decalage}px))` }}
-          >
-            {images.map((src, i) => (
-              <img
-                key={`${src}-${i}`}
-                className="w-100 h-100 flex-shrink-0 object-fit-cover"
-                src={src}
-                alt={`${titre} ${i + 1}`}
-                draggable={false}
-              />
-            ))}
-          </div>
+          {images.length ? (
+            <div
+              className={`pc-piste d-flex h-100${dragOffset ? ' pc-piste--glisse' : ''}`}
+              style={{ transform: `translateX(calc(${-activeImageIndex * 100}% + ${dragOffset}px))` }}
+            >
+              {images.map((image, index) => (
+                <img
+                  key={`${image}-${index}`}
+                  className="w-100 h-100 flex-shrink-0 object-fit-cover"
+                  src={image}
+                  alt={`${title} ${index + 1}`}
+                  draggable={false}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="pc-image-absente h-100 d-flex flex-column align-items-center justify-content-center gap-2 text-secondary">
+              <i className="bi bi-image" aria-hidden="true" />
+              <span>Image non disponible</span>
+            </div>
+          )}
         </div>
 
-        {remise > 0 && (
+        {discount > 0 && (
           <span className="badge text-bg-danger position-absolute top-0 start-0 m-2 pe-none">
-            -{remise}%
+            -{discount}%
+          </span>
+        )}
+
+        {!available && (
+          <span className="badge text-bg-secondary position-absolute top-0 end-0 m-2 pe-none">
+            Indisponible
           </span>
         )}
 
         {images.length > 1 && (
           <div className="pc-points position-absolute start-50 translate-middle-x d-flex">
-            {images.map((_, i) => (
+            {images.map((_, index) => (
               <button
-                key={i}
+                key={index}
                 type="button"
-                className={`border-0 bg-transparent p-0${i === actif ? ' actif' : ''}`}
-                aria-label={`Photo ${i + 1}`}
-                aria-current={i === actif}
-                onClick={() => aller(i)}
+                className={`border-0 bg-transparent p-0${index === activeImageIndex ? ' actif' : ''}`}
+                aria-label={`Photo ${index + 1}`}
+                aria-current={index === activeImageIndex}
+                onClick={() => goToImage(index)}
               />
             ))}
           </div>
@@ -150,40 +223,50 @@ export default function ProductCard({
       </div>
 
       <div className="card-body d-flex flex-column p-3 pt-2">
-        <h3 className="pc-titre card-title fs-6 fw-semibold mb-2">{titre}</h3>
-        <p className="d-flex flex-wrap align-items-baseline gap-2 mb-1">
-          {enPromo && <del className="small text-secondary">{formater(ancienPrix)}</del>}
-          <strong>{formater(prix)}</strong>
+        <p className="pc-categorie small text-secondary mb-1">
+          {category || <span className="visually-hidden">Catégorie non renseignée</span>}
         </p>
-        <div className="d-flex align-items-center justify-content-between gap-2">
-          {typeof note === 'number' ? (
-            <span className="d-flex align-items-center gap-1" role="img" aria-label={`Note : ${note} sur 5`}>
+        <h3 className="pc-titre card-title fs-6 fw-semibold mb-2">{title}</h3>
+        <div className="pc-prix mb-2">
+          <div className="pc-prix-valeurs">
+            {isOnSale && <del className="small text-secondary">{formatPrice(item.oldPrice)}</del>}
+            <strong>{formatPrice(item.price)}</strong>
+          </div>
+          <small className="pc-unite text-secondary">
+            {unit ? `/ ${unit}` : <span className="visually-hidden">Unité non renseignée</span>}
+          </small>
+        </div>
+
+        <div className="d-flex align-items-center justify-content-between gap-2 mt-auto">
+          {hasRating ? (
+            <span className="d-flex align-items-center gap-1" role="img" aria-label={`Note : ${rating} sur 5`}>
               <span className="pc-etoiles position-relative text-nowrap">
                 <span
                   className="position-absolute top-0 start-0 overflow-hidden text-warning"
-                  style={{ width: `${(Math.min(Math.max(note, 0), 5) / 5) * 100}%` }}
+                  style={{ width: `${(Math.min(Math.max(rating, 0), 5) / 5) * 100}%` }}
                 >
                   ★★★★★
                 </span>
                 ★★★★★
               </span>
-              {avis != null && <small className="text-secondary">({avis})</small>}
+              {item.reviewCount != null && (
+                <small className="text-secondary">({item.reviewCount})</small>
+              )}
             </span>
-          ) : (
-            <span />
-          )}
+          ) : <span />}
+
           <button
             type="button"
             className="pc-panier btn d-flex align-items-center justify-content-center p-0"
-            aria-label={`Ajouter ${titre} au panier`}
-            disabled={etat !== 'libre'}
-            onClick={ajouter}
+            aria-label={`Ajouter ${title} au panier`}
+            disabled={!onAddToCart || !available || cartState === 'sending'}
+            onClick={addToCart}
           >
-            {etat === 'envoi' ? (
+            {cartState === 'sending' ? (
               <span className="spinner-border spinner-border-sm" aria-hidden="true" />
-            ) : etat === 'ajoute' ? (
+            ) : cartState === 'added' ? (
               '✓'
-            ) : etat === 'erreur' ? (
+            ) : cartState === 'error' ? (
               '!'
             ) : (
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
@@ -193,33 +276,34 @@ export default function ProductCard({
               </svg>
             )}
           </button>
-          {/* Annonce pour les lecteurs d'écran */}
+
           <span className="visually-hidden" aria-live="polite">
-            {{ libre: '', envoi: 'Ajout…', ajoute: 'Ajouté au panier', erreur: "Échec de l'ajout" }[etat]}
+            {{ idle: '', sending: 'Ajout…', added: 'Ajouté au panier', error: "Échec de l'ajout" }[cartState]}
           </span>
         </div>
       </div>
 
-      {/* Panneau de détails : un clic hors du bouton « Voir » le referme */}
       <div
         className={
-          `pc-details${ouvert ? ' ouvert' : ''} position-absolute top-0 start-0 w-100 h-100 ` +
+          `pc-details${detailsOpen ? ' ouvert' : ''} position-absolute top-0 start-0 w-100 h-100 ` +
           'd-flex flex-column justify-content-end gap-2 p-3 text-bg-dark'
         }
-        onClick={() => setOuvert(false)}
+        onClick={() => setDetailsOpen(false)}
       >
         <button
           type="button"
           className="btn-close btn-close-white position-absolute top-0 end-0 m-3"
           aria-label="Fermer les détails"
+          onClick={() => setDetailsOpen(false)}
         />
-        <h4 className="fs-6 mb-0">{titre}</h4>
+        <h4 className="fs-6 mb-0">{title}</h4>
+        {description && <p className="small mb-0">{description}</p>}
         {details.length > 0 && (
           <dl className="small mb-0 overflow-auto">
-            {details.map(({ label, valeur }) => (
-              <div key={label} className="d-flex justify-content-between gap-3 py-1 border-bottom border-secondary">
-                <dt className="fw-normal text-white-50">{label}</dt>
-                <dd className="mb-0 text-end fw-semibold">{valeur}</dd>
+            {details.map((detail, index) => (
+              <div key={detail.label ?? index} className="d-flex justify-content-between gap-3 py-1 border-bottom border-secondary">
+                <dt className="fw-normal text-white-50">{detail.label}</dt>
+                <dd className="mb-0 text-end fw-semibold">{detail.value}</dd>
               </div>
             ))}
           </dl>
@@ -227,12 +311,9 @@ export default function ProductCard({
         <button
           type="button"
           className="btn btn-light fw-semibold flex-shrink-0"
-          onClick={(e) => {
-            e.stopPropagation()
-            onVoir?.()
-          }}
+          onClick={handleView}
         >
-          Voir
+          {onView ? 'Voir l’article' : 'Fermer'}
         </button>
       </div>
     </article>

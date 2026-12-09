@@ -4,8 +4,7 @@ import NewArrivals from '../components/collections/NewArrivals.jsx'
 import CategoryPromotions from '../components/collections/CategoryPromotions.jsx'
 import CategoryProductGroups from '../components/collections/CategoryProductGroups.jsx'
 import WeatherHero from '../components/WeatherHero.jsx'
-import ProductCard from '../components/cards/Card.jsx'
-import HorizontalScroll from '../components/scroll/HorizontalScroll.jsx'
+import ProductsCard from '../components/collections/ProductsCard.jsx'
 import produits from '../data/products.js'
 import slugify from '../utils/slugify.js'
 
@@ -17,6 +16,9 @@ export default function Home() {
   const ouvrirProduit = (produit) => {
     navigate(`/produit/${slugify(produit.titre)}`, { state: { product: produit } })
   }
+  const ouvrirArticle = (article) => {
+    navigate(`/produit/${article.id}`, { state: { product: article } })
+  }
   const produitsFiltres = produits.filter((produit) =>
     slugify(produit.titre).includes(rechercheNormalisee),
   )
@@ -26,27 +28,10 @@ export default function Home() {
       <WeatherHero />
       <CategoryPromotions />
 
-      <section id="produits" aria-label="Nos produits">
-        {produitsFiltres.length ? (
-          <>
-            <NewArrivals products={produitsFiltres} />
-            <HorizontalScroll
-              title="Produits du marché"
-              label="Voir tous les produits"
-              ariaLabel="Liste des produits"
-              itemWidth={230}
-            >
-              {produitsFiltres.map((produit) => (
-                <ProductCard key={produit.titre} {...produit} devise="CDF" onVoir={() => ouvrirProduit(produit)} />
-              ))}
-            </HorizontalScroll>
-          </>
-        ) : (
-          <p className="agro-empty-state" role="status">
-            Aucun produit ne correspond à « {recherche} ». Essayez un autre nom de produit.
-          </p>
-        )}
-      </section>
+      {produitsFiltres.length ? (
+        <NewArrivals products={produitsFiltres} />
+      ) : null}
+      <ProductsCard search={recherche} onOpenArticle={ouvrirArticle} />
 
       {produitsFiltres.length ? (
         <>

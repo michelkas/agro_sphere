@@ -6,16 +6,24 @@ export default function ProductGallery({ product }) {
     : product.images?.length
       ? product.images
       : [product.image]
-  const [activeImage, setActiveImage] = useState(images[0])
+  const availableImages = images.filter(Boolean)
+  const [activeImage, setActiveImage] = useState(availableImages[0])
 
   return (
     <div className="pd-gallery">
       <div className="pd-main-image">
-        <img src={activeImage} alt={product.titre} />
+        {activeImage ? (
+          <img src={activeImage} alt={product.titre} />
+        ) : (
+          <div className="pd-image-placeholder" role="img" aria-label={`Image non disponible pour ${product.titre}`}>
+            <i className="bi bi-image" aria-hidden="true" />
+            <span>Image non disponible</span>
+          </div>
+        )}
       </div>
-      {images.length > 1 ? (
+      {availableImages.length > 1 ? (
         <div className="pd-thumbnails" aria-label="Photos du produit">
-          {images.map((image, index) => (
+          {availableImages.map((image, index) => (
             <button
               type="button"
               key={`${image}-${index}`}

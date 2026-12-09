@@ -1,9 +1,9 @@
 import uuid
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 from core.models import TimeStampedModel
@@ -46,9 +46,15 @@ class Article(TimeStampedModel):
     category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, blank=True, related_name="articles")
     description = models.TextField(blank=True)
     image = models.ImageField(upload_to="article_images/", blank=True, null=True)
+    discounte_percentage = models.PositiveIntegerField('Pourcentage de réduction',
+        default=0,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+        null=True, blank=True
+    )
     status = models.CharField(max_length=20, choices=ArticleStatus.choices, default=ArticleStatus.DRAFT)
     reference = models.CharField(max_length=100, unique=True, editable=False)
     is_available = models.BooleanField(default=True)
+
 
     class Meta:
         verbose_name = "Article"
@@ -71,11 +77,21 @@ class Article(TimeStampedModel):
     def can_be_purchased(self):
         return self.status == ArticleStatus.PUBLISHED and self.is_available and self.in_stock
 
+    @property
+    def discounted_price(self):
+        """Return the unit price after applying the discount percentage."""
+        discount = Decimal(self.discounte_percentage) / Decimal("100")
+        return (self.unit_price * (Decimal("1") - discount)).quantize(
+            Decimal("0.01"), rounding=ROUND_HALF_UP
+        )
+
     def save(self, *args, **kwargs):
         if not self.reference:
             self.reference = uuid.uuid4().hex[:12].upper()
         if self.unit_price < 0:
             raise ValidationError({"unit_price": "Le prix ne peut pas être négatif."})
+        if not 0 <= self.discounte_percentage <= 100:
+            raise ValidationError({"discounte_percentage": "La réduction doit être comprise entre 0 et 100 %."})
         super().save(*args, **kwargs)
 
     def delete(self, *args, **kwargs):
@@ -97,6 +113,8 @@ class ArticleImage(TimeStampedModel):
 
     def __str__(self):
         return f"Image — {self.article.name}"
+
+
 
 class Stock(TimeStampedModel):
     article = models.OneToOneField(Article, on_delete=models.CASCADE, related_name="stock")
