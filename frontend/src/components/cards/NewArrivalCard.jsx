@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import './newArrivalCard.css'
 
 /** Petite carte produit réutilisable pour les rangées de nouveautés. */
@@ -6,11 +7,23 @@ export default function NewArrivalCard({ produit }) {
   const [ajoute, setAjoute] = useState(false)
   const { titre, prix, ancienPrix, image, categorie, note, avis } = produit
   const montant = new Intl.NumberFormat('fr-CD').format(prix)
+  const detailHref = `/produit/${produit.id}`
 
   return (
     <article className="new-arrival-card">
+      <Link
+        to={detailHref}
+        className="new-arrival-card-overlay-link"
+        aria-label={`Voir le détail de ${titre}`}
+      />
       <div className="new-arrival-card-media">
-        <img src={image} alt={titre} loading="lazy" />
+        {image ? (
+          <img src={image} alt={titre} loading="lazy" />
+        ) : (
+          <div className="new-arrival-card-placeholder" aria-hidden="true">
+            <i className="bi bi-image" />
+          </div>
+        )}
         <span className="new-arrival-card-badge">Nouveau</span>
       </div>
       <div className="new-arrival-card-body">
@@ -22,11 +35,7 @@ export default function NewArrivalCard({ produit }) {
         </p>
         <div className="new-arrival-card-footer">
           {typeof note === 'number' ? (
-            <span
-              className="new-arrival-card-rating"
-              role="img"
-              aria-label={`Note ${note} sur 5${avis != null ? `, ${avis} avis` : ''}`}
-            >
+            <span  className="new-arrival-card-rating"  role="img" aria-label={`Note ${note} sur 5${avis != null ? `, ${avis} avis` : ''}`}>
               <span aria-hidden="true">
                 {Array.from({ length: 5 }, (_, index) => (
                   <i className={`bi ${index < Math.round(note) ? 'bi-star-fill' : 'bi-star'}`} key={index} />

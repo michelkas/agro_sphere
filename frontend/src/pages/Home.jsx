@@ -13,9 +13,6 @@ export default function Home() {
   const [searchParams] = useSearchParams()
   const recherche = searchParams.get('q') ?? ''
   const rechercheNormalisee = slugify(recherche)
-  const ouvrirProduit = (produit) => {
-    navigate(`/produit/${slugify(produit.titre)}`, { state: { product: produit } })
-  }
   const ouvrirArticle = (article) => {
     navigate(`/produit/${article.id}`, { state: { product: article } })
   }
@@ -28,14 +25,12 @@ export default function Home() {
       <WeatherHero />
       <CategoryPromotions />
 
-      {produitsFiltres.length ? (
-        <NewArrivals products={produitsFiltres} />
-      ) : null}
+      <NewArrivals />
       <ProductsCard search={recherche} onOpenArticle={ouvrirArticle} />
+      <CategoryProductGroups search={recherche} />
 
       {produitsFiltres.length ? (
         <>
-          <CategoryProductGroups products={produitsFiltres} onOpenProduct={ouvrirProduit} />
           <section id="collections" aria-label="Nos collections">
             <FeaturedProducts products={produitsFiltres} />
           </section>

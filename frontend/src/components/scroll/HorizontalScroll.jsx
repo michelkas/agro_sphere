@@ -1,4 +1,5 @@
 import { useId, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import './HorizontalScroll.css'
 
 export default function HorizontalScroll({
@@ -14,6 +15,7 @@ export default function HorizontalScroll({
   const scrollRef = useRef(null)
   const dragRef = useRef(null)
   const draggedClickRef = useRef(false)
+  const ViewAllLink = viewAllHref?.startsWith('/') ? Link : 'a'
 
   const startDrag = (event) => {
     if (event.button !== 0) return
@@ -50,16 +52,16 @@ export default function HorizontalScroll({
     >
       <header className="horizontal-scroll-header">
         {title ? <h2 className="horizontal-scroll-heading" id={headingId}>{title}</h2> : null}
-        <a
+        <ViewAllLink
           className="horizontal-scroll-view-all"
-          href={viewAllHref || '#'}
+          {...(viewAllHref?.startsWith('/') ? { to: viewAllHref } : { href: viewAllHref || '#' })}
           onClick={(event) => {
             if (!viewAllHref) event.preventDefault()
             onViewAll?.(event)
           }}
         >
           {label}
-        </a>
+        </ViewAllLink>
         <div className="horizontal-scroll-controls">
           <button
             className="horizontal-scroll-arrow"

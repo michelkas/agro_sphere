@@ -1,4 +1,5 @@
 import './categoryPromotions.css'
+import { Link } from 'react-router-dom'
 import { useGet } from "../../services/httpService"
 
 export default function CategoryPromotions() {
@@ -12,12 +13,12 @@ export default function CategoryPromotions() {
   return (
     <section className="market-showcase" aria-label="Rayons et offres du marché">
       <nav className="market-category-bar" aria-label="Parcourir les catégories">
-        <a className="market-category market-category-all" href="#produits">
+        <Link className="market-category market-category-all" to="/articles">
           <span className="market-category-all-icon" aria-hidden="true">
             <i className="bi bi-grid-fill" />
           </span>
           <span>Toutes</span>
-        </a>
+        </Link>
 
         {loading ? (
           <p className="market-category-status" role="status">Chargement des catégories...</p>
@@ -29,7 +30,7 @@ export default function CategoryPromotions() {
         ) : categories.length === 0 ? (
           <p className="market-category-status" role="status">Aucune catégorie disponible.</p>
         ) : categories.map((category) => (
-          <a className="market-category"  href="#produits"  key={category.id}>
+          <Link className="market-category" to={`/articles?category=${encodeURIComponent(category.id)}`} key={category.id}>
             {category.image ? (
               <img src={category.image} alt="" loading="lazy" />
             ) : (
@@ -38,7 +39,7 @@ export default function CategoryPromotions() {
               </span>
             )}
             <span>{category.name}</span>
-          </a>
+          </Link>
         ))}
       </nav>
 

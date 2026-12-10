@@ -1,4 +1,5 @@
 import Home from './pages/Home.jsx'
+import CatalogPage from './pages/CatalogPage.jsx'
 import ProductDetail from './pages/ProductDetail.jsx'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import StoreLayout from './layouts/StoreLayout.jsx'
@@ -15,6 +16,7 @@ function App() {
       <Routes>
         <Route element={<StoreLayout />}>
           <Route path="/" element={<Home />} />
+          <Route path="/articles" element={<CatalogPage />} />
           <Route path="/produit/:slug" element={<ProductDetail />} />
         </Route>
         <Route path="/seller" element={<SellerLayout />}>

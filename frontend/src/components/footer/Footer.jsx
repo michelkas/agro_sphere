@@ -5,7 +5,7 @@ const linkGroups = [
     title: 'Découvrir AgroSphere',
     links: [
       ['À propos', '/#accueil'],
-      ['Nos produits', '/#produits'],
+      ['Nos produits', '/articles'],
       ['Nos producteurs', '/#collections'],
       ['Nos engagements', '/#accueil'],
     ],

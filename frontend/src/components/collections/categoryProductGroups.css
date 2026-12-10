@@ -54,7 +54,7 @@
 .cpg-card-heading a:hover {
   background: rgb(35 60 37 / 8%);
 }
-.cpg-card-heading a:focus-visible, .cpg-product:focus-visible {
+.cpg-card-heading a:focus-visible {
   outline: 2px solid #81a64c;
   outline-offset: 2px;
 }
@@ -87,6 +87,11 @@
   text-align: left;
   cursor: pointer;
   box-sizing: border-box;
+  text-decoration: none;
+}
+.cpg-product:focus-visible {
+  outline: 2px solid #81a64c;
+  outline-offset: 2px;
 }
 .cpg-product:hover .cpg-product-image img {
   transform: scale(1.045);
@@ -109,6 +114,14 @@
   height: 100%;
   object-fit: cover;
   transition: transform .22s ease;
+}
+.cpg-product-placeholder {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  color: #9aa69a;
+  font-size: 1.5rem;
 }
 .cpg-product-tag {
   position: absolute;

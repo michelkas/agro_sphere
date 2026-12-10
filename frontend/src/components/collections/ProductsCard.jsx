@@ -58,6 +58,7 @@ export default function ProductsCard({ search = '', onOpenArticle }) {
         <HorizontalScroll
           title="Articles du marché"
           label="Voir tous les articles"
+          viewAllHref="/articles"
           ariaLabel="Liste des articles"
           itemWidth={230}
         >

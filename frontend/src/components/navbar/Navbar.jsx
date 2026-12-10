@@ -1,5 +1,7 @@
 import './navbar.css'
+import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import SearchBar from '../catalog/SearchBar.jsx'
 
 const navItems = [
   { label: 'Promotions', href: '/#collections' },
@@ -25,11 +27,21 @@ function ActionButton({ eyebrow, label, icon, badge }) {
 
 export default function Navbar({ onSearch }) {
   const location = useLocation()
+  const queryFromUrl = new URLSearchParams(location.search).get('q') ?? ''
+  const [searchValue, setSearchValue] = useState(queryFromUrl)
 
-  function handleSearch(event) {
-    event.preventDefault()
-    const query = new FormData(event.currentTarget).get('q')?.toString().trim()
-    onSearch?.(query ?? '')
+  useEffect(() => setSearchValue(queryFromUrl), [queryFromUrl])
+
+  useEffect(() => {
+    const query = searchValue.trim()
+    if (query === queryFromUrl) return undefined
+
+    const timer = window.setTimeout(() => onSearch?.(query, { replace: true }), 320)
+    return () => window.clearTimeout(timer)
+  }, [onSearch, queryFromUrl, searchValue])
+
+  function submitSearch(query) {
+    onSearch?.(query, { replace: false })
   }
 
   return (
@@ -41,20 +53,13 @@ export default function Navbar({ onSearch }) {
             <span>Agro<span>Sphere</span></span>
           </a>
 
-          <form className="agro-search" role="search" onSubmit={handleSearch}>
-            <label className="visually-hidden" htmlFor="agro-search-input">Rechercher un produit</label>
-            <input
-              key={location.search}
-              id="agro-search-input"
-              name="q"
-              type="search"
-              defaultValue={new URLSearchParams(location.search).get('q') ?? ''}
-              placeholder="Rechercher un produit…"
-            />
-            <button type="submit" aria-label="Rechercher">
-              <i className="bi bi-search" aria-hidden="true" />
-            </button>
-          </form>
+          <SearchBar
+            value={searchValue}
+            onChange={setSearchValue}
+            onSubmit={submitSearch}
+            placeholder="Rechercher un article…"
+            label="Rechercher dans AgroSphere"
+          />
 
           <div className="agro-actions" aria-label="Compte et panier">
             <ActionButton eyebrow="Bienvenue" label="Mon compte" icon="bi-person" />
@@ -66,7 +71,7 @@ export default function Navbar({ onSearch }) {
 
       <div className="agro-header-secondary">
         <div className="container-fluid agro-container agro-secondary-inner">
-          <a className="agro-all-categories" href="/#produits">
+          <a className="agro-all-categories" href="/articles">
             <i className="bi bi-grid-3x3-gap-fill" aria-hidden="true" />
             Toutes les catégories
           </a>

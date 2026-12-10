@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
 import Navbar from '../components/navbar/Navbar.jsx'
 import Footer from '../components/footer/Footer.jsx'
@@ -6,10 +7,10 @@ import Footer from '../components/footer/Footer.jsx'
 export default function StoreLayout() {
   const navigate = useNavigate()
 
-  function rechercherProduits(query) {
+  const rechercherProduits = useCallback((query, { replace = false } = {}) => {
     const search = query ? `?q=${encodeURIComponent(query)}` : ''
-    navigate({ pathname: '/', search })
-  }
+    navigate({ pathname: '/articles', search }, { replace })
+  }, [navigate])
 
   return (
     <div className="agro-site-shell">
