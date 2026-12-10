@@ -85,11 +85,13 @@ Les variantes authentifiées sont `useAuthenticatedGet`, `useAuthenticatedPost`,
 
 Le client authentifié (`apiAuth.jsx`) lit `access` dans `localStorage` et ajoute `Authorization: Bearer <access>`. Pour les routes de compte, utilisez les endpoints suivants :
 
-- `POST /accounts/token/` pour obtenir les jetons ;
-- `POST /accounts/token/refresh/` pour renouveler `access` avec `{ refresh }` ;
-- `GET /accounts/me/` avec un hook authentifié pour lire l'utilisateur.
+- `POST /accounts/register/` pour créer un compte acheteur ;
+- `POST /accounts/token/` pour ouvrir une session avec l'adresse e-mail et le mot de passe ;
+- `GET /accounts/me/` pour lire le profil, le rôle actif et les rôles accordés.
 
-Après une connexion réussie, enregistrez le jeton `access` sous la clé `access` avant les requêtes protégées. À la déconnexion, supprimez `access` et `refresh`. Le renouvellement du jeton n'est pas automatique.
+`auth.js` gère la connexion, l'inscription, la déconnexion et le changement de rôle. Le client renouvelle automatiquement le jeton d'accès expiré avec le jeton `refresh`. Les espaces acheteur et vendeur restent protégés côté interface et côté API.
+
+Les demandes de rôle sont envoyées à `POST /accounts/role-requests/` et examinées dans l'administration Django. Une demande affiche une échéance de traitement de 24 heures.
 
 ## En dehors d'un composant React
 

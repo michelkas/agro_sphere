@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import serializers
 
 from .models import Article, ArticleImage, Category, Stock
@@ -37,7 +38,7 @@ class ArticleSerializer(serializers.ModelSerializer):
     )
     discounted_price = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
     images = ArticleImageSerializer(many=True, read_only=True)
-    stock = StockSerializer(read_only=True)
+    stock = StockSerializer(required=False)
     in_stock = serializers.ReadOnlyField()
     can_be_purchased = serializers.ReadOnlyField()
 
@@ -53,3 +54,19 @@ class ArticleSerializer(serializers.ModelSerializer):
                 "stock", "created_at", "updated_at"
                 )
         read_only_fields = ("id", "user", "seller", "status", "reference", "in_stock", "can_be_purchased", "created_at", "updated_at")
+
+    @transaction.atomic
+    def create(self, validated_data):
+        stock_data = validated_data.pop("stock", None)
+        article = Article.objects.create(**validated_data)
+        if stock_data is not None:
+            Stock.objects.create(article=article, **stock_data)
+        return article
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        stock_data = validated_data.pop("stock", None)
+        article = super().update(instance, validated_data)
+        if stock_data is not None:
+            Stock.objects.update_or_create(article=article, defaults=stock_data)
+        return article

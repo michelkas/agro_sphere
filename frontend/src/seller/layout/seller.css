@@ -536,6 +536,15 @@
   border-bottom: 1px solid #f0f2f0;
 }
 
+.seller-notification-empty {
+  margin: 0;
+  padding: 18px 16px 20px;
+  color: #7e8b82;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+}
+
 .seller-notification-item:last-child {
   border-bottom: 0;
 }
@@ -1372,6 +1381,12 @@
   color: #c35e4d;
 }
 
+.seller-row-action.is-submit:hover {
+  border-color: #dcebd7;
+  background: #f2f8ef;
+  color: #39764f;
+}
+
 .seller-table-empty {
   height: 110px;
   color: #8f9b92 !important;
@@ -1512,7 +1527,7 @@
 }
 
 .seller-inventory-table {
-  min-width: 880px;
+  min-width: 960px;
 }
 
 .seller-orders-table {
@@ -1530,6 +1545,35 @@
   border: 1px solid #edf0ed;
   border-radius: 9px;
   object-fit: cover;
+}
+
+.seller-product-image-fallback {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 39px;
+  place-items: center;
+  border: 1px solid #edf0ed;
+  border-radius: 9px;
+  background: #f2f5f0;
+  color: #7b937b;
+}
+
+.seller-page-error,
+.seller-form-error {
+  padding: 10px 12px;
+  border: 1px solid #f0d2ce;
+  border-radius: 8px;
+  background: #fff7f5;
+  color: #93443b;
+  font-size: 11px;
+}
+
+.seller-inventory-loading {
+  padding: 28px 16px;
+  color: #7d8980;
+  font-size: 12px;
+  text-align: center;
 }
 
 .seller-product-cell > span {
@@ -1711,7 +1755,8 @@
 }
 
 .seller-field input,
-.seller-field select {
+.seller-field select,
+.seller-field textarea {
   width: 100%;
   min-height: 40px;
   padding: 0 11px;
@@ -1725,7 +1770,17 @@
   font-weight: 450;
 }
 
+.seller-field textarea {
+  min-height: 84px;
+  padding: 9px 11px;
+  resize: vertical;
+}
+
 .seller-field input::placeholder {
+  color: #a6afa8;
+}
+
+.seller-field textarea::placeholder {
   color: #a6afa8;
 }
 

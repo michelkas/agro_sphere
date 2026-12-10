@@ -66,6 +66,48 @@ class OrderSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class SellerOrderItemSerializer(serializers.ModelSerializer):
+    category_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = OrderItem
+        fields = ("product_name", "category_name", "quantity", "unit_price", "subtotal")
+
+    def get_category_name(self, instance):
+        return instance.article.category.name if instance.article_id and instance.article.category_id else "Autres"
+
+
+class SellerOrderSerializer(serializers.ModelSerializer):
+    id = serializers.CharField(source="order_number", read_only=True)
+    customer = serializers.SerializerMethodField()
+    date = serializers.DateTimeField(source="created_at", read_only=True)
+    total = serializers.SerializerMethodField()
+    item_count = serializers.SerializerMethodField()
+    payment = serializers.CharField(source="payment_status", read_only=True)
+    items = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Order
+        fields = ("id", "customer", "date", "total", "item_count", "status", "payment", "items")
+
+    def _seller_items(self, instance):
+        user_id = self.context["request"].user.id
+        return [item for item in instance.items.all() if item.article_id and item.article.user_id == user_id]
+
+    def get_customer(self, instance):
+        name = f"{instance.user.first_name} {instance.user.last_name}".strip()
+        return name or instance.user.username
+
+    def get_total(self, instance):
+        return sum((item.subtotal for item in self._seller_items(instance)), 0)
+
+    def get_item_count(self, instance):
+        return sum(item.quantity for item in self._seller_items(instance))
+
+    def get_items(self, instance):
+        return SellerOrderItemSerializer(self._seller_items(instance), many=True).data
+
+
 class CheckoutSerializer(serializers.Serializer):
     shipping_address = serializers.CharField()
     payment_method = serializers.CharField(max_length=50)

@@ -5,6 +5,7 @@ const menuItems = [
   { label: 'Inventaire', to: '/seller/inventory', icon: 'bi-box-seam' },
   { label: 'Commandes', to: '/seller/orders', icon: 'bi-receipt' },
   { label: 'Rapports', to: '/seller/reports', icon: 'bi-bar-chart-line' },
+  { label: 'Mes rôles', to: '/compte?section=roles', icon: 'bi-person-gear' },
 ]
 
 export default function SellerSidebar({ profile, open, onNavigate, onClose }) {
@@ -47,7 +48,6 @@ export default function SellerSidebar({ profile, open, onNavigate, onClose }) {
               >
                 <i className={`bi ${item.icon}`} aria-hidden="true" />
                 <span>{item.label}</span>
-                {item.to.endsWith('/orders') ? <span className="seller-nav-count">8</span> : null}
               </NavLink>
             ))}
           </nav>
@@ -80,7 +80,7 @@ export default function SellerSidebar({ profile, open, onNavigate, onClose }) {
           <span className="seller-avatar seller-avatar-sidebar">{initials}</span>
           <span className="seller-sidebar-user">
             <strong>{profile.owner}</strong>
-            <small>Vendeur vérifié</small>
+            <small>Compte vendeur actif</small>
           </span>
           <i className="bi bi-three-dots" aria-hidden="true" />
         </div>

@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { initialSellerSettings } from '../data/demoData.js'
 import SellerSidebar from '../components/SellerSidebar.jsx'
 import SellerTopbar from '../components/SellerTopbar.jsx'
 import usePersistedState from '../utils/usePersistedState.js'
 import { SellerContext } from '../context/SellerContext.jsx'
+import useAuth from '../../context/useAuth.js'
 import './seller.css'
 
 const pageTitles = {
@@ -18,8 +19,22 @@ const pageTitles = {
 export default function SellerLayout() {
   const location = useLocation()
   const navigate = useNavigate()
+  const { user } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
-  const [profile, setProfile] = usePersistedState('agrosphere.seller.profile', initialSellerSettings)
+  const [savedProfile, setSavedProfile] = usePersistedState('agrosphere.seller.profile', initialSellerSettings)
+  const owner = [user.first_name, user.last_name].filter(Boolean).join(' ') || user.username
+  const firstName = user.first_name || owner.split(/\s+/)[0]
+  const profile = useMemo(() => ({
+    ...savedProfile,
+    owner,
+    store: savedProfile.store || `Boutique ${firstName}`,
+    email: user.email,
+    phone: user.profile?.phone || savedProfile.phone,
+    location: user.profile?.location || savedProfile.location,
+  }), [savedProfile, owner, firstName, user.email, user.profile])
+  function setProfile(nextProfile) {
+    setSavedProfile((current) => ({ ...current, ...nextProfile, owner, email: user.email }))
+  }
   const title = pageTitles[location.pathname] ?? 'Espace vendeur'
 
   useEffect(() => {
@@ -50,7 +65,7 @@ export default function SellerLayout() {
           <footer className="seller-footer">
             <span>© {new Date().getFullYear()} AgroSphere</span>
             <span>Des récoltes locales, un commerce qui grandit.</span>
-            <span className="seller-demo-indicator"><i className="bi bi-circle-fill" aria-hidden="true" /> Données de démonstration</span>
+            <span className="seller-demo-indicator"><i className="bi bi-shield-check" aria-hidden="true" /> Espace connecté</span>
           </footer>
         </div>
       </div>

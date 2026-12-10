@@ -2,24 +2,25 @@ import { useState } from 'react'
 
 const emptyProduct = {
   name: '',
-  category: 'Légumes',
+  category: '',
   price: '',
   stock: '',
-  minStock: 12,
+  minStock: 0,
   unit: 'kg',
+  description: '',
 }
 
-export default function ProductFormModal({ product, onClose, onSave }) {
-  const [form, setForm] = useState(() => (product ? { ...product } : { ...emptyProduct }))
+export default function ProductFormModal({ product, categories = [], error = '', isSaving = false, onClose, onSave }) {
+  const [form, setForm] = useState(() => (product ? { ...product } : { ...emptyProduct, category: categories[0]?.id ?? '' }))
 
   function updateField(event) {
     const { name, value } = event.target
     setForm((current) => ({ ...current, [name]: value }))
   }
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault()
-    onSave({
+    await onSave({
       ...form,
       price: Number(form.price),
       stock: Number(form.stock),
@@ -49,9 +50,10 @@ export default function ProductFormModal({ product, onClose, onSave }) {
           </label>
           <label className="seller-field">
             <span>Catégorie</span>
-            <select name="category" value={form.category} onChange={updateField}>
-              {['Légumes', 'Fruits', 'Céréales', 'Tubercules', 'Autres'].map((category) => (
-                <option key={category}>{category}</option>
+            <select name="category" value={form.category} onChange={updateField} required>
+              <option value="">Choisir une catégorie</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>{category.name}</option>
               ))}
             </select>
           </label>
@@ -74,10 +76,15 @@ export default function ProductFormModal({ product, onClose, onSave }) {
             <input name="minStock" type="number" min="0" step="1" value={form.minStock} onChange={updateField} required />
             <small>Une alerte s’affiche lorsque le stock atteint ce niveau.</small>
           </label>
+          <label className="seller-field seller-field-full">
+            <span>Description</span>
+            <textarea name="description" rows="3" value={form.description} onChange={updateField} placeholder="Décrivez votre produit…" />
+          </label>
+          {error ? <p className="seller-form-error seller-field-full" role="alert">{error}</p> : null}
           <div className="seller-modal-actions seller-field-full">
             <button type="button" className="seller-button seller-button-secondary" onClick={onClose}>Annuler</button>
-            <button type="submit" className="seller-button seller-button-primary">
-              <i className="bi bi-check2" aria-hidden="true" /> {product ? 'Enregistrer les modifications' : 'Ajouter le produit'}
+            <button type="submit" className="seller-button seller-button-primary" disabled={isSaving}>
+              <i className={`bi ${isSaving ? 'bi-arrow-repeat' : 'bi-check2'}`} aria-hidden="true" /> {isSaving ? 'Enregistrement…' : product ? 'Enregistrer les modifications' : 'Ajouter le produit'}
             </button>
           </div>
         </form>

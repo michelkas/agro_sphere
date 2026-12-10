@@ -122,10 +122,10 @@ export const reportCategories = [
 ]
 
 export const initialSellerSettings = {
-  owner: 'Jean Mukendi',
-  store: 'Ferme Mukendi',
-  email: 'jean.mukendi@agrosphere.cd',
-  phone: '+243 812 345 678',
-  location: 'Lubumbashi, Haut-Katanga',
-  address: 'Route Kasenga, quartier Golf',
+  owner: '',
+  store: '',
+  email: '',
+  phone: '',
+  location: '',
+  address: '',
 }

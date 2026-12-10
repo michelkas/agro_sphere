@@ -5,9 +5,10 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from accounts.permissions import IsActiveSeller
 from marketplace.models import Article, Stock
 from .models import Cart, CartItem, CartStatus, Order, OrderItem, Payment
-from .serializers import CartItemSerializer, CartSerializer, CheckoutSerializer, OrderSerializer
+from .serializers import CartItemSerializer, CartSerializer, CheckoutSerializer, OrderSerializer, SellerOrderSerializer
 
 
 def active_cart(user):
@@ -100,6 +101,7 @@ class CheckoutView(APIView):
 class OrderListView(generics.ListAPIView):
     serializer_class = OrderSerializer
     permission_classes = (permissions.IsAuthenticated,)
+    pagination_class = None
 
     def get_queryset(self):
         return Order.objects.filter(user=self.request.user).prefetch_related("items").select_related("payment", "delivery")
@@ -112,3 +114,14 @@ class OrderDetailView(generics.RetrieveAPIView):
 
     def get_queryset(self):
         return Order.objects.filter(user=self.request.user).prefetch_related("items").select_related("payment", "delivery")
+
+
+class SellerOrderListView(generics.ListAPIView):
+    serializer_class = SellerOrderSerializer
+    permission_classes = (permissions.IsAuthenticated, IsActiveSeller)
+    pagination_class = None
+
+    def get_queryset(self):
+        return Order.objects.filter(items__article__user=self.request.user).distinct().select_related(
+            "user"
+        ).prefetch_related("items__article__category")

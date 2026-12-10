@@ -1,48 +1,77 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { initialOrders } from '../data/demoData.js'
+import apiAuth from '../../services/apiAuth.jsx'
+import { getApiErrorMessage } from '../../services/auth.js'
 import { formatCurrency, formatNumber } from '../utils/formatters.js'
-import usePersistedState from '../utils/usePersistedState.js'
 import downloadCsv from '../utils/downloadCsv.js'
 import MetricCard from '../components/MetricCard.jsx'
 import OrderDetailsModal from '../components/OrderDetailsModal.jsx'
 import OrderTable from '../components/OrderTable.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 import Panel from '../components/Panel.jsx'
-import Toast from '../components/Toast.jsx'
+
+const orderStatus = {
+  PENDING: 'À confirmer',
+  CONFIRMED: 'Confirmée',
+  PROCESSING: 'En préparation',
+  SHIPPED: 'Expédiée',
+  DELIVERED: 'Livrée',
+  CANCELLED: 'Annulée',
+}
+const paymentStatus = { PENDING: 'En attente', PAID: 'Payé', FAILED: 'Échoué', REFUNDED: 'Remboursé' }
+const dateFormatter = new Intl.DateTimeFormat('fr-CD', { dateStyle: 'medium', timeStyle: 'short' })
+
+function initialsFor(name) {
+  return name.split(/\s+/).slice(0, 2).map((part) => part[0] ?? '').join('').toUpperCase()
+}
+
+function normalizeOrder(order) {
+  return {
+    id: order.id,
+    customer: order.customer,
+    initials: initialsFor(order.customer),
+    date: order.date ? dateFormatter.format(new Date(order.date)) : '—',
+    itemCount: Number(order.item_count || 0),
+    total: Number(order.total || 0),
+    status: orderStatus[order.status] ?? order.status,
+    payment: paymentStatus[order.payment] ?? order.payment,
+    items: order.items.map((item) => `${item.product_name} × ${item.quantity}`),
+  }
+}
 
 export default function OrdersPage() {
-  const [orders, setOrders] = usePersistedState('agrosphere.seller.orders', initialOrders)
+  const [orders, setOrders] = useState([])
   const [searchParams, setSearchParams] = useSearchParams()
   const search = searchParams.get('search') ?? ''
   const [statusFilter, setStatusFilter] = useState('Tous les statuts')
   const [selectedOrder, setSelectedOrder] = useState(null)
-  const [toastMessage, setToastMessage] = useState('')
+  const [isLoading, setIsLoading] = useState(true)
+  const [pageError, setPageError] = useState('')
+
+  useEffect(() => {
+    let active = true
+    apiAuth.get('/seller/orders/')
+      .then(({ data }) => {
+        const items = Array.isArray(data) ? data : data.results ?? []
+        if (active) setOrders(items.map(normalizeOrder))
+      })
+      .catch((error) => { if (active) setPageError(getApiErrorMessage(error)) })
+      .finally(() => { if (active) setIsLoading(false) })
+    return () => { active = false }
+  }, [])
 
   const filteredOrders = useMemo(() => orders.filter((order) => {
     const matchesSearch = `${order.id} ${order.customer}`.toLocaleLowerCase('fr').includes(search.toLocaleLowerCase('fr'))
     return matchesSearch && (statusFilter === 'Tous les statuts' || order.status === statusFilter)
   }), [orders, search, statusFilter])
 
-  const pendingCount = orders.filter((order) => order.status === 'À confirmer').length
+  const pendingCount = orders.filter((order) => ['À confirmer', 'Confirmée'].includes(order.status)).length
   const processingCount = orders.filter((order) => order.status === 'En préparation').length
   const totalRevenue = orders.filter((order) => order.status !== 'Annulée').reduce((sum, order) => sum + order.total, 0)
-
-  useEffect(() => {
-    if (!toastMessage) return undefined
-    const timeout = window.setTimeout(() => setToastMessage(''), 3200)
-    return () => window.clearTimeout(timeout)
-  }, [toastMessage])
 
   function updateSearch(value) {
     if (value) setSearchParams({ search: value }, { replace: true })
     else setSearchParams({}, { replace: true })
-  }
-
-  function changeStatus(orderId, status) {
-    setOrders((current) => current.map((order) => order.id === orderId ? { ...order, status } : order))
-    setSelectedOrder((current) => current?.id === orderId ? { ...current, status } : current)
-    setToastMessage(`Le statut de ${orderId} a été mis à jour.`)
   }
 
   function exportOrders() {
@@ -57,19 +86,21 @@ export default function OrdersPage() {
       <PageHeader
         eyebrow="Gestion des ventes"
         title="Commandes"
-        description="Consultez les commandes et suivez leur préparation jusqu’à la livraison."
+        description="Consultez les commandes contenant vos produits et suivez leur état."
         action={(
-          <button type="button" className="seller-button seller-button-secondary" onClick={exportOrders}>
+          <button type="button" className="seller-button seller-button-secondary" onClick={exportOrders} disabled={isLoading || orders.length === 0}>
             <i className="bi bi-download" aria-hidden="true" /> Exporter
           </button>
         )}
       />
 
+      {pageError ? <p className="seller-page-error" role="alert">{pageError}</p> : null}
+
       <section className="seller-metrics-grid seller-metrics-grid-compact" aria-label="Résumé des commandes">
-        <MetricCard label="Commandes reçues" value={formatNumber(orders.length)} change="Enregistrées" comparison="dans votre espace vendeur" icon="bi-receipt" tone="blue" trend="neutral" />
-        <MetricCard label="À confirmer" value={formatNumber(pendingCount)} change="À traiter" comparison="commandes en attente" icon="bi-hourglass-split" tone="amber" trend="neutral" />
-        <MetricCard label="En préparation" value={formatNumber(processingCount)} change="En cours" comparison="commandes à préparer" icon="bi-box-seam" tone="violet" trend="neutral" />
-        <MetricCard label="Ventes nettes" value={formatCurrency(totalRevenue)} change="12,8 %" icon="bi-wallet2" tone="green" />
+        <MetricCard label="Commandes reçues" value={isLoading ? '—' : formatNumber(orders.length)} change="Enregistrées" comparison="contenant vos produits" icon="bi-receipt" tone="blue" trend="neutral" />
+        <MetricCard label="À confirmer" value={isLoading ? '—' : formatNumber(pendingCount)} change="À traiter" comparison="commandes en attente" icon="bi-hourglass-split" tone="amber" trend="neutral" />
+        <MetricCard label="En préparation" value={isLoading ? '—' : formatNumber(processingCount)} change="En cours" comparison="commandes à préparer" icon="bi-box-seam" tone="violet" trend="neutral" />
+        <MetricCard label="Ventes nettes" value={isLoading ? '—' : formatCurrency(totalRevenue)} change="Total des articles" icon="bi-wallet2" tone="green" trend="neutral" />
       </section>
 
       <Panel className="seller-orders-panel">
@@ -87,20 +118,17 @@ export default function OrdersPage() {
           <label className="seller-filter-select">
             <span className="visually-hidden">Filtrer les commandes par statut</span>
             <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
-              {['Tous les statuts', 'À confirmer', 'En préparation', 'Expédiée', 'Livrée', 'Annulée'].map((status) => <option key={status}>{status}</option>)}
+              {['Tous les statuts', 'À confirmer', 'Confirmée', 'En préparation', 'Expédiée', 'Livrée', 'Annulée'].map((status) => <option key={status}>{status}</option>)}
             </select>
           </label>
         </div>
-        <div className="seller-table-caption"><span>{filteredOrders.length} commande{filteredOrders.length > 1 ? 's' : ''}</span><span>Les commandes récentes apparaissent en premier</span></div>
-        <OrderTable orders={filteredOrders} onView={setSelectedOrder} onStatusChange={changeStatus} />
+        <div className="seller-table-caption"><span>{isLoading ? 'Chargement…' : `${filteredOrders.length} commande${filteredOrders.length > 1 ? 's' : ''}`}</span><span>Commandes rattachées à vos produits</span></div>
+        {isLoading ? <div className="seller-inventory-loading" role="status">Chargement des commandes…</div> : (
+          <OrderTable orders={filteredOrders} onView={setSelectedOrder} />
+        )}
       </Panel>
 
-      <OrderDetailsModal
-        order={selectedOrder}
-        onClose={() => setSelectedOrder(null)}
-        onStatusChange={changeStatus}
-      />
-      <Toast message={toastMessage} onClose={() => setToastMessage('')} />
+      <OrderDetailsModal order={selectedOrder} onClose={() => setSelectedOrder(null)} readOnly />
     </div>
   )
 }

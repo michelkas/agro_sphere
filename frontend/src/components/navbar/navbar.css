@@ -81,6 +81,7 @@
   background: transparent;
   color: #fff;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 .agro-action-button:hover {

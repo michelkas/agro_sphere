@@ -22,6 +22,7 @@ import { createApiClient } from "./api";
  * localStorage.removeItem("access");
  */
 const apiAuth = createApiClient();
+let refreshInFlight = null;
 
 // L'intercepteur s'exécute juste avant chaque requête faite avec apiAuth.
 apiAuth.interceptors.request.use((config) => {
@@ -45,6 +46,57 @@ apiAuth.interceptors.request.use((config) => {
 
   return config;
 });
+
+apiAuth.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const config = error?.config;
+    if (error?.response?.status !== 401 || !config || config._retried || config.url?.includes("/accounts/token/")) {
+      return Promise.reject(error);
+    }
+
+    let refresh;
+    try {
+      refresh = globalThis.localStorage?.getItem("refresh") ?? null;
+    } catch {
+      return Promise.reject(error);
+    }
+    if (!refresh) return Promise.reject(error);
+
+    config._retried = true;
+    try {
+      if (!refreshInFlight) {
+        refreshInFlight = createApiClient()
+          .post("/accounts/token/refresh/", { refresh })
+          .then(({ data }) => {
+            globalThis.localStorage?.setItem("access", data.access);
+            return data.access;
+          })
+          .finally(() => {
+            refreshInFlight = null;
+          });
+      }
+      const access = await refreshInFlight;
+      if (typeof config.headers?.set === "function") {
+        config.headers.set("Authorization", `Bearer ${access}`);
+      } else {
+        config.headers = { ...config.headers, Authorization: `Bearer ${access}` };
+      }
+      return apiAuth(config);
+    } catch (refreshError) {
+      try {
+        globalThis.localStorage?.removeItem("access");
+        globalThis.localStorage?.removeItem("refresh");
+      } catch {
+        // Ignore storage errors; the request still fails closed.
+      }
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("agro-auth-change", { detail: null }));
+      }
+      return Promise.reject(refreshError);
+    }
+  },
+);
 
 // Exporter ce client pour l'utiliser dans les appels nécessitant le JWT.
 export default apiAuth;

@@ -1,7 +1,7 @@
 import { formatCurrency, getStockStatus } from '../utils/formatters.js'
 import StatusBadge from './StatusBadge.jsx'
 
-export default function InventoryTable({ products, onEdit, onDelete }) {
+export default function InventoryTable({ products, onEdit, onDelete, onSubmit }) {
   return (
     <div className="seller-table-scroll">
       <table className="seller-table seller-inventory-table">
@@ -11,6 +11,7 @@ export default function InventoryTable({ products, onEdit, onDelete }) {
             <th scope="col">Catégorie</th>
             <th scope="col">Prix unitaire</th>
             <th scope="col">Stock disponible</th>
+            <th scope="col">Publication</th>
             <th scope="col">Statut</th>
             <th scope="col">Mis à jour</th>
             <th scope="col"><span className="visually-hidden">Actions</span></th>
@@ -23,20 +24,21 @@ export default function InventoryTable({ products, onEdit, onDelete }) {
               <tr key={product.id}>
                 <td>
                   <span className="seller-product-cell">
-                    <img src={product.image} alt="" loading="lazy" />
+                    {product.image ? <img src={product.image} alt="" loading="lazy" /> : <span className="seller-product-image-fallback"><i className="bi bi-box-seam" aria-hidden="true" /></span>}
                     <span>
                       <strong>{product.name}</strong>
                       <small>Réf. {product.reference}</small>
                     </span>
                   </span>
                 </td>
-                <td className="seller-table-muted">{product.category}</td>
+                <td className="seller-table-muted">{product.categoryName || product.category || '—'}</td>
                 <td className="seller-table-amount">{formatCurrency(product.price)} <small>/ {product.unit}</small></td>
                 <td>
                   <span className={`seller-stock-quantity ${status === 'Rupture' ? 'is-empty' : ''}`}>
                     <strong>{product.stock}</strong><small>{product.unit}</small>
                   </span>
                 </td>
+                <td><StatusBadge status={product.articleStatusLabel} /></td>
                 <td><StatusBadge status={status} /></td>
                 <td className="seller-table-muted">{product.updatedAt}</td>
                 <td>
@@ -44,6 +46,11 @@ export default function InventoryTable({ products, onEdit, onDelete }) {
                     <button type="button" className="seller-row-action" onClick={() => onEdit(product)} aria-label={`Modifier ${product.name}`}>
                       <i className="bi bi-pencil" aria-hidden="true" />
                     </button>
+                    {['DRAFT', 'REJECTED'].includes(product.articleStatus) ? (
+                      <button type="button" className="seller-row-action is-submit" onClick={() => onSubmit(product)} aria-label={`Soumettre ${product.name} pour examen`} title="Soumettre pour examen">
+                        <i className="bi bi-send" aria-hidden="true" />
+                      </button>
+                    ) : null}
                     <button type="button" className="seller-row-action is-danger" onClick={() => onDelete(product)} aria-label={`Supprimer ${product.name}`}>
                       <i className="bi bi-trash3" aria-hidden="true" />
                     </button>
@@ -52,7 +59,7 @@ export default function InventoryTable({ products, onEdit, onDelete }) {
               </tr>
             )
           }) : (
-            <tr><td className="seller-table-empty" colSpan="7">Aucun produit ne correspond à vos filtres.</td></tr>
+            <tr><td className="seller-table-empty" colSpan="8">Aucun produit ne correspond à vos filtres.</td></tr>
           )}
         </tbody>
       </table>

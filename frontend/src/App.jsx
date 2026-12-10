@@ -9,25 +9,35 @@ import InventoryPage from './seller/pages/InventoryPage.jsx'
 import OrdersPage from './seller/pages/OrdersPage.jsx'
 import ReportsPage from './seller/pages/ReportsPage.jsx'
 import SettingsPage from './seller/pages/SettingsPage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import RegisterPage from './pages/RegisterPage.jsx'
+import AccountPage from './pages/AccountPage.jsx'
+import RequireAuth from './components/auth/RequireAuth.jsx'
+import { AuthProvider } from './context/AuthContext.jsx'
 
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route element={<StoreLayout />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/articles" element={<CatalogPage />} />
-          <Route path="/produit/:slug" element={<ProductDetail />} />
-        </Route>
-        <Route path="/seller" element={<SellerLayout />}>
-          <Route index element={<SellerDashboard />} />
-          <Route path="inventory" element={<InventoryPage />} />
-          <Route path="orders" element={<OrdersPage />} />
-          <Route path="reports" element={<ReportsPage />} />
-          <Route path="settings" element={<SettingsPage />} />
-        </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <AuthProvider>
+        <Routes>
+          <Route path="/connexion" element={<LoginPage />} />
+          <Route path="/inscription" element={<RegisterPage />} />
+          <Route element={<StoreLayout />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/articles" element={<CatalogPage />} />
+            <Route path="/produit/:slug" element={<ProductDetail />} />
+            <Route path="/compte" element={<RequireAuth><AccountPage /></RequireAuth>} />
+          </Route>
+          <Route path="/seller" element={<RequireAuth role="seller"><SellerLayout /></RequireAuth>}>
+            <Route index element={<SellerDashboard />} />
+            <Route path="inventory" element={<InventoryPage />} />
+            <Route path="orders" element={<OrdersPage />} />
+            <Route path="reports" element={<ReportsPage />} />
+            <Route path="settings" element={<SettingsPage />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
   )
 }

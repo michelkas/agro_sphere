@@ -1,7 +1,7 @@
 import { formatCurrency } from '../utils/formatters.js'
 import StatusBadge from './StatusBadge.jsx'
 
-export default function OrderDetailsModal({ order, onClose, onStatusChange }) {
+export default function OrderDetailsModal({ order, onClose, onStatusChange, readOnly = false }) {
   if (!order) return null
 
   return (
@@ -31,17 +31,19 @@ export default function OrderDetailsModal({ order, onClose, onStatusChange }) {
           <span>Paiement <StatusBadge status={order.payment} /></span>
           <strong>{formatCurrency(order.total)}</strong>
         </div>
-        <label className="seller-field seller-order-status-field">
-          <span>Mettre à jour le statut</span>
-          <select value={order.status} onChange={(event) => onStatusChange(order.id, event.target.value)}>
-            {['À confirmer', 'En préparation', 'Expédiée', 'Livrée', 'Annulée'].map((status) => (
-              <option key={status}>{status}</option>
-            ))}
-          </select>
-        </label>
+        {!readOnly && onStatusChange ? (
+          <label className="seller-field seller-order-status-field">
+            <span>Mettre à jour le statut</span>
+            <select value={order.status} onChange={(event) => onStatusChange(order.id, event.target.value)}>
+              {['À confirmer', 'En préparation', 'Expédiée', 'Livrée', 'Annulée'].map((status) => (
+                <option key={status}>{status}</option>
+              ))}
+            </select>
+          </label>
+        ) : null}
         <div className="seller-modal-actions">
           <button type="button" className="seller-button seller-button-secondary" onClick={onClose}>Fermer</button>
-          <button type="button" className="seller-button seller-button-primary" onClick={onClose}>Terminé</button>
+          {!readOnly ? <button type="button" className="seller-button seller-button-primary" onClick={onClose}>Terminé</button> : null}
         </div>
       </section>
     </div>

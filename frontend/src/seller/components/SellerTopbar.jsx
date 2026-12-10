@@ -1,12 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-const notifications = [
-  { icon: 'bi-bag-check', title: 'Nouvelle commande reçue', detail: 'CMD-2048 · il y a 18 min', tone: 'green' },
-  { icon: 'bi-box-seam', title: 'Stock faible', detail: 'Aubergines locales · 7 unités', tone: 'amber' },
-  { icon: 'bi-star', title: 'Nouvel avis client', detail: '5 étoiles · hier', tone: 'blue' },
-]
-
 export default function SellerTopbar({ profile, title, onMenuToggle, onSearch }) {
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
@@ -66,31 +60,23 @@ export default function SellerTopbar({ profile, title, onMenuToggle, onSearch })
             onClick={() => setShowNotifications((visible) => !visible)}
           >
             <i className="bi bi-bell" aria-hidden="true" />
-            <span className="seller-notification-dot" />
           </button>
           {showNotifications ? (
             <div className="seller-notification-popover">
               <div className="seller-popover-heading">
-                <div><strong>Notifications</strong><span>3 nouvelles</span></div>
+                <div><strong>Notifications</strong></div>
                 <button type="button" onClick={() => setShowNotifications(false)} aria-label="Fermer">
                   <i className="bi bi-x-lg" aria-hidden="true" />
                 </button>
               </div>
-              {notifications.map((notification) => (
-                <div className="seller-notification-item" key={notification.title}>
-                  <span className={`seller-notification-icon tone-${notification.tone}`}>
-                    <i className={`bi ${notification.icon}`} aria-hidden="true" />
-                  </span>
-                  <span><strong>{notification.title}</strong><small>{notification.detail}</small></span>
-                </div>
-              ))}
+              <p className="seller-notification-empty">Vous êtes à jour. Aucune notification pour le moment.</p>
             </div>
           ) : null}
         </div>
         <span className="seller-topbar-divider" />
         <button type="button" className="seller-profile-button" onClick={() => navigate('/seller/settings')}>
           <span className="seller-avatar">{initials}</span>
-          <span className="seller-profile-copy"><strong>{profile.owner}</strong><small>Administrateur</small></span>
+          <span className="seller-profile-copy"><strong>{profile.owner}</strong><small>Vendeur AgroSphere</small></span>
           <i className="bi bi-chevron-down" aria-hidden="true" />
         </button>
       </div>

@@ -1,7 +1,8 @@
 import './navbar.css'
 import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import SearchBar from '../catalog/SearchBar.jsx'
+import useAuth from '../../context/useAuth.js'
 
 const navItems = [
   { label: 'Promotions', href: '/#collections' },
@@ -10,9 +11,11 @@ const navItems = [
   { label: 'Producteurs locaux', href: '/#collections' },
 ]
 
-function ActionButton({ eyebrow, label, icon, badge }) {
+function ActionButton({ eyebrow, label, icon, badge, to }) {
+  const Tag = to ? Link : 'button'
+
   return (
-    <button className="agro-action-button" type="button" aria-label={`${eyebrow} ${label}`}>
+    <Tag className="agro-action-button" {...(to ? { to } : { type: 'button' })} aria-label={`${eyebrow} ${label}`}>
       <span className="agro-action-icon position-relative">
         <i className={`bi ${icon}`} aria-hidden="true" />
         {badge ? <span className="agro-icon-badge">{badge}</span> : null}
@@ -21,16 +24,16 @@ function ActionButton({ eyebrow, label, icon, badge }) {
         <small>{eyebrow}</small>
         <strong>{label}</strong>
       </span>
-    </button>
+    </Tag>
   )
 }
 
 export default function Navbar({ onSearch }) {
   const location = useLocation()
+  const { user } = useAuth()
   const queryFromUrl = new URLSearchParams(location.search).get('q') ?? ''
-  const [searchValue, setSearchValue] = useState(queryFromUrl)
-
-  useEffect(() => setSearchValue(queryFromUrl), [queryFromUrl])
+  const [searchState, setSearchState] = useState({ query: queryFromUrl, value: queryFromUrl })
+  const searchValue = searchState.query === queryFromUrl ? searchState.value : queryFromUrl
 
   useEffect(() => {
     const query = searchValue.trim()
@@ -44,6 +47,11 @@ export default function Navbar({ onSearch }) {
     onSearch?.(query, { replace: false })
   }
 
+  const accountName = user?.first_name || user?.username
+  const activeRole = user?.profile?.role?.name === 'seller' ? 'Vendeur' : 'Acheteur'
+  const hasSellerRole = user?.roles?.some((role) => role.name === 'seller')
+  const sellerTarget = !user ? '/connexion' : hasSellerRole && user.profile?.role?.name === 'seller' ? '/seller' : '/compte?section=roles'
+
   return (
     <header className="agro-header">
       <div className="agro-header-main">
@@ -55,16 +63,25 @@ export default function Navbar({ onSearch }) {
 
           <SearchBar
             value={searchValue}
-            onChange={setSearchValue}
+            onChange={(value) => setSearchState({ query: queryFromUrl, value })}
             onSubmit={submitSearch}
             placeholder="Rechercher un article…"
             label="Rechercher dans AgroSphere"
           />
 
           <div className="agro-actions" aria-label="Compte et panier">
-            <ActionButton eyebrow="Bienvenue" label="Mon compte" icon="bi-person" />
-            <ActionButton eyebrow="Mes produits" label="Favoris" icon="bi-heart" />
-            <ActionButton eyebrow="Votre sélection" label="Panier" icon="bi-basket2" badge="0" />
+            <ActionButton
+              eyebrow={user ? activeRole : ''}
+              label={user ? accountName : 'Connexion'}
+              icon={user ? 'bi-person-circle' : 'bi-person'}
+              to={user ? '/compte' : '/connexion'}
+            />
+            {user ? (
+              <>
+                <ActionButton eyebrow="Mes produits" label="Favoris" icon="bi-heart" />
+                <ActionButton eyebrow="Votre sélection" label="Panier" icon="bi-basket2" badge="0" />
+              </>
+            ) : null}
           </div>
         </div>
       </div>
@@ -82,10 +99,10 @@ export default function Navbar({ onSearch }) {
             <i className="bi bi-geo-alt" aria-hidden="true" />
             <span><small>Livraison à</small><strong>Lubumbashi</strong></span>
           </div>
-          <a className="agro-seller-link" href="/seller">
+          <Link className="agro-seller-link" to={sellerTarget}>
             <i className="bi bi-shop-window" aria-hidden="true" />
-            <span>Espace vendeur</span>
-          </a>
+            <span>{hasSellerRole && user?.profile?.role?.name !== 'seller' ? 'Activer mon compte vendeur' : 'Espace vendeur'}</span>
+          </Link>
         </div>
       </div>
     </header>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import usePersistedState from '../utils/usePersistedState.js'
 import { useSellerProfile } from '../context/SellerContext.jsx'
 import PageHeader from '../components/PageHeader.jsx'
@@ -125,9 +126,9 @@ export default function SettingsPage() {
           <Panel className="seller-verification-card">
             <span className="seller-verification-icon"><i className="bi bi-patch-check-fill" aria-hidden="true" /></span>
             <p className="seller-eyebrow">Votre compte</p>
-            <h2>Vendeur vérifié</h2>
-            <p>Votre boutique est vérifiée par AgroSphere. Vos clients peuvent commander en toute confiance.</p>
-            <span className="seller-verification-date"><i className="bi bi-calendar-check" aria-hidden="true" /> Vérifiée le 12 novembre 2025</span>
+            <h2>Rôle vendeur actif</h2>
+            <p>Votre accès à cet espace a été autorisé par l’équipe AgroSphere après examen de votre demande.</p>
+            <Link className="seller-verification-date" to="/compte?section=roles"><i className="bi bi-person-gear" aria-hidden="true" /> Gérer mes autres rôles</Link>
           </Panel>
           <Panel title="Sécurité du compte" description="Gardez vos accès confidentiels.">
             <div className="seller-security-row"><span className="seller-security-icon"><i className="bi bi-key" aria-hidden="true" /></span><span><strong>Mot de passe</strong><small>Dernière mise à jour · il y a 3 mois</small></span></div>

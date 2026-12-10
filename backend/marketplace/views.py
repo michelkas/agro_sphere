@@ -10,6 +10,7 @@ from django.shortcuts import get_object_or_404
 from datetime import timedelta
 from django.utils import timezone   
 
+from accounts.permissions import IsActiveSeller
 from .models import Article, ArticleStatus, Category
 from .serializers import ArticleSerializer, CategorySerializer
 
@@ -31,14 +32,17 @@ class ArticleListCreateView(generics.ListCreateAPIView):
     serializer_class = ArticleSerializer
 
     def get_permissions(self):
-        return [permissions.IsAuthenticated()] if self.request.method == "POST" else [permissions.AllowAny()]
+        if self.request.method == "POST":
+            return [permissions.IsAuthenticated(), IsActiveSeller()]
+        return [permissions.AllowAny()]
 
     def get_queryset(self):
         queryset = Article.objects.select_related("user", "category", "stock").prefetch_related("images")
+        public_products = queryset.filter(status=ArticleStatus.PUBLISHED, is_available=True)
         if self.request.user.is_authenticated:
-            queryset = queryset.filter(status=ArticleStatus.PUBLISHED) | queryset.filter(user=self.request.user)
+            queryset = public_products | queryset.filter(user=self.request.user).exclude(status=ArticleStatus.ARCHIVED)
         else:
-            queryset = queryset.filter(status=ArticleStatus.PUBLISHED, is_available=True)
+            queryset = public_products
         category = self.request.query_params.get("category")
         search = self.request.query_params.get("search")
         if category:
@@ -102,6 +106,19 @@ class ArticleListCreateView(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
 
+
+class SellerArticleListCreateView(generics.ListCreateAPIView):
+    serializer_class = ArticleSerializer
+    permission_classes = (permissions.IsAuthenticated, IsActiveSeller)
+
+    def get_queryset(self):
+        return Article.objects.filter(user=self.request.user).exclude(status=ArticleStatus.ARCHIVED).select_related(
+            "user", "category", "stock"
+        ).prefetch_related("images")
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
 class NewArticleListCreateView(generics.ListAPIView):
     serializer_class = ArticleSerializer
     permission_classes = (permissions.AllowAny,)
@@ -116,8 +133,12 @@ class NewArticleListCreateView(generics.ListAPIView):
 
 class ArticleDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = ArticleSerializer
-    permission_classes = (permissions.IsAuthenticatedOrReadOnly, IsOwnerOrReadOnly)
     lookup_field = "id"
+
+    def get_permissions(self):
+        if self.request.method in permissions.SAFE_METHODS:
+            return [permissions.AllowAny()]
+        return [permissions.IsAuthenticated(), IsActiveSeller(), IsOwnerOrReadOnly()]
 
     def get_queryset(self):
         queryset = Article.objects.select_related("user", "category", "stock").prefetch_related("images")
@@ -125,9 +146,14 @@ class ArticleDetailView(generics.RetrieveUpdateDestroyAPIView):
             return queryset.filter(status=ArticleStatus.PUBLISHED) | queryset.filter(user=self.request.user)
         return queryset.filter(status=ArticleStatus.PUBLISHED, is_available=True)
 
+    def perform_destroy(self, instance):
+        instance.status = ArticleStatus.ARCHIVED
+        instance.is_available = False
+        instance.save(update_fields=("status", "is_available", "updated_at"))
+
 
 class ArticleSubmitView(APIView):
-    permission_classes = (permissions.IsAuthenticated,)
+    permission_classes = (permissions.IsAuthenticated, IsActiveSeller)
 
     def post(self, request, id):
         article = get_object_or_404(Article, id=id, user=request.user)
