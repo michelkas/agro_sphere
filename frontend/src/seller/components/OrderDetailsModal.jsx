@@ -1,7 +1,14 @@
+import { useEffect, useState } from 'react'
 import { formatCurrency } from '../utils/formatters.js'
 import StatusBadge from './StatusBadge.jsx'
 
-export default function OrderDetailsModal({ order, onClose, onStatusChange, readOnly = false }) {
+export default function OrderDetailsModal({ order, onClose, onStatusChange, readOnly = false, updating = false }) {
+  const [nextStatus, setNextStatus] = useState('')
+
+  useEffect(() => {
+    setNextStatus(order?.nextStatuses?.[0]?.value ?? '')
+  }, [order?.id, order?.statusCode])
+
   if (!order) return null
 
   return (
@@ -11,7 +18,7 @@ export default function OrderDetailsModal({ order, onClose, onStatusChange, read
           <div>
             <span className="seller-modal-icon"><i className="bi bi-receipt" aria-hidden="true" /></span>
             <div>
-              <h2 id="seller-order-modal-title">Commande {order.id}</h2>
+              <h2 id="seller-order-modal-title">Commande {order.displayId ?? order.id}</h2>
               <p>Reçue le {order.date}</p>
             </div>
           </div>
@@ -25,25 +32,35 @@ export default function OrderDetailsModal({ order, onClose, onStatusChange, read
           <StatusBadge status={order.status} />
         </div>
         <div className="seller-order-detail-list">
-          {order.items.map((item) => <div key={item}><span>{item}</span><i className="bi bi-check2" aria-hidden="true" /></div>)}
+          {order.items.map((item, index) => (
+            <div className="seller-order-detail-item" key={item.product_reference || `${item.product_name}-${index}`}>
+              <span><strong>{item.product_name}</strong><small>{item.quantity} × {formatCurrency(item.unit_price)}{item.unit_measure ? ` / ${item.unit_measure}` : ''}</small></span>
+              <strong>{formatCurrency(item.subtotal)}</strong>
+            </div>
+          ))}
         </div>
+        {order.shippingAddress ? (
+          <div className="seller-order-address"><strong>Adresse de livraison</strong><span>{order.shippingAddress}</span></div>
+        ) : null}
         <div className="seller-order-payment-row">
           <span>Paiement <StatusBadge status={order.payment} /></span>
           <strong>{formatCurrency(order.total)}</strong>
         </div>
-        {!readOnly && onStatusChange ? (
-          <label className="seller-field seller-order-status-field">
-            <span>Mettre à jour le statut</span>
-            <select value={order.status} onChange={(event) => onStatusChange(order.id, event.target.value)}>
-              {['À confirmer', 'En préparation', 'Expédiée', 'Livrée', 'Annulée'].map((status) => (
-                <option key={status}>{status}</option>
-              ))}
-            </select>
-          </label>
+        {!readOnly && onStatusChange && order.nextStatuses?.length ? (
+          <div className="seller-order-status-field">
+            <label className="seller-field" htmlFor="seller-order-next-status">
+              <span>Prochaine étape autorisée</span>
+              <select id="seller-order-next-status" value={nextStatus} onChange={(event) => setNextStatus(event.target.value)}>
+                {order.nextStatuses.map((status) => <option key={status.value} value={status.value}>{status.label}</option>)}
+              </select>
+            </label>
+            <button type="button" className="seller-button seller-button-primary" disabled={updating || !nextStatus} onClick={() => onStatusChange(order.id, nextStatus)}>
+              {updating ? 'Enregistrement…' : 'Enregistrer le statut'}
+            </button>
+          </div>
         ) : null}
         <div className="seller-modal-actions">
           <button type="button" className="seller-button seller-button-secondary" onClick={onClose}>Fermer</button>
-          {!readOnly ? <button type="button" className="seller-button seller-button-primary" onClick={onClose}>Terminé</button> : null}
         </div>
       </section>
     </div>

@@ -38,12 +38,25 @@ export default function InventoryTable({ products, onEdit, onDelete, onSubmit })
                     <strong>{product.stock}</strong><small>{product.unit}</small>
                   </span>
                 </td>
-                <td><StatusBadge status={product.articleStatusLabel} /></td>
+                <td>
+                  <div className="seller-product-publication">
+                    <StatusBadge status={product.articleStatusLabel} />
+                    {product.hasPendingChanges ? <StatusBadge status="Modification en examen" /> : null}
+                    {product.moderationNote ? <small className="seller-moderation-note">{product.moderationNote}</small> : null}
+                  </div>
+                </td>
                 <td><StatusBadge status={status} /></td>
                 <td className="seller-table-muted">{product.updatedAt}</td>
                 <td>
                   <div className="seller-row-actions">
-                    <button type="button" className="seller-row-action" onClick={() => onEdit(product)} aria-label={`Modifier ${product.name}`}>
+                    <button
+                      type="button"
+                      className="seller-row-action"
+                      onClick={() => onEdit(product)}
+                      aria-label={`Modifier ${product.name}`}
+                      title={product.hasPendingChanges ? 'Une modification attend la décision de l’équipe.' : `Modifier ${product.name}`}
+                      disabled={product.hasPendingChanges}
+                    >
                       <i className="bi bi-pencil" aria-hidden="true" />
                     </button>
                     {['DRAFT', 'REJECTED'].includes(product.articleStatus) ? (

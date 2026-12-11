@@ -16,6 +16,7 @@ const orderStates = {
   SHIPPED: 'Expédiée',
   DELIVERED: 'Livrée',
   CANCELLED: 'Annulée',
+  REFUNDED: 'Remboursée',
 }
 
 function readableRole(role) {
@@ -70,6 +71,7 @@ export default function AccountPage() {
           apiAuth.get('/orders/'),
           apiAuth.get('/accounts/roles/'),
           apiAuth.get('/accounts/role-requests/'),
+          refreshUser(),
         ])
         if (!active) return
         setOrders(Array.isArray(ordersResponse.data) ? ordersResponse.data : ordersResponse.data.results ?? [])
@@ -83,7 +85,7 @@ export default function AccountPage() {
     }
     loadPage()
     return () => { active = false }
-  }, [])
+  }, [refreshUser])
 
   useEffect(() => {
     if (!showRoleSection) return
@@ -94,8 +96,8 @@ export default function AccountPage() {
   const assignedRoles = user.roles ?? []
   const currentRoleId = user.profile?.role?.id
   const assignedRoleIds = new Set(assignedRoles.map((role) => String(role.id)))
-  const pendingRoleIds = new Set(requests.filter((item) => item.status === 'PENDING').map((item) => String(item.role.id)))
-  const requestableRoles = roles.filter((role) => !assignedRoleIds.has(String(role.id)) && !pendingRoleIds.has(String(role.id)))
+  const pendingRequest = requests.find((item) => item.status === 'PENDING')
+  const requestableRoles = roles.filter((role) => !assignedRoleIds.has(String(role.id)))
   const pendingOrders = orders.filter((order) => ['PENDING', 'CONFIRMED', 'PROCESSING'].includes(order.status)).length
   const spending = useMemo(() => orders.reduce((sum, order) => sum + Number(order.total_amount || 0), 0), [orders])
   const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ') || user.username
@@ -108,11 +110,16 @@ export default function AccountPage() {
     setRequestError('')
     setNotice('')
     try {
-      await apiAuth.post('/accounts/role-requests/', { role_id: selectedRole, reason })
+      const { data: createdRequest } = await apiAuth.post('/accounts/role-requests/', { role_id: selectedRole, reason })
+      setRequests((current) => [createdRequest, ...current])
       setReason('')
       setSelectedRole('')
-      await loadRoleData()
       setNotice('Votre demande a été transmise. Elle sera examinée sous 24 heures.')
+      try {
+        await loadRoleData()
+      } catch (error) {
+        setPageError(getApiErrorMessage(error))
+      }
     } catch (error) {
       setRequestError(getApiErrorMessage(error))
     } finally {
@@ -165,7 +172,7 @@ export default function AccountPage() {
           <section className="account-panel account-orders-panel">
             <div className="account-panel-heading">
               <div><span className="account-kicker">VOTRE ACTIVITÉ</span><h2>Mes commandes</h2></div>
-              <Link to="/articles">Continuer mes achats <i className="bi bi-arrow-up-right" aria-hidden="true" /></Link>
+              <Link to="/commandes">Historique complet <i className="bi bi-arrow-up-right" aria-hidden="true" /></Link>
             </div>
 
             {loading ? <div className="account-empty"><span className="account-loader" />Chargement de vos commandes…</div> : orders.length ? (
@@ -179,6 +186,7 @@ export default function AccountPage() {
                       <small>Passée le {formatDate(order.created_at)}</small>
                     </div>
                     <strong className="account-order-total">{money.format(Number(order.total_amount || 0))} CDF</strong>
+                    <Link className="account-order-follow" to={`/commandes/${order.id}`}>Suivre <i className="bi bi-arrow-right" aria-hidden="true" /></Link>
                   </article>
                 ))}
               </div>
@@ -216,7 +224,16 @@ export default function AccountPage() {
                 })}
               </div>
 
-              {requestableRoles.length ? (
+              {pendingRequest ? (
+                <div className="account-request-pending" role="status">
+                  <span className="account-request-pending-icon"><i className="bi bi-hourglass-split" aria-hidden="true" /></span>
+                  <div>
+                    <strong>Une demande est déjà en cours</strong>
+                    <p>Votre demande pour le rôle {readableRole(pendingRequest.role)} est en cours d’examen. L’espace de demande restera désactivé jusqu’à la décision de l’équipe.</p>
+                    <small>Réponse prévue avant le {dateTimes.format(new Date(pendingRequest.review_due_at))}</small>
+                  </div>
+                </div>
+              ) : requestableRoles.length ? (
                 <form className="account-role-request" onSubmit={submitRoleRequest}>
                   <h3>Demander un autre rôle</h3>
                   <label htmlFor="requested-role">Rôle souhaité</label>

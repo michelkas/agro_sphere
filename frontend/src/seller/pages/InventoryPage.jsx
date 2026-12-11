@@ -12,8 +12,11 @@ import Toast from '../components/Toast.jsx'
 const apiOrigin = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '').replace(/\/api$/, '')
 const articleStates = { DRAFT: 'Brouillon', PENDING: 'En examen', PUBLISHED: 'Publié', REJECTED: 'Refusé', SUSPENDED: 'Suspendu' }
 
+function resolveImageUrl(image) {
+  return image && image.startsWith('/') && apiOrigin ? `${apiOrigin}${image}` : image
+}
+
 function normalizeProduct(article) {
-  const image = article.image
   return {
     id: article.id,
     reference: article.reference,
@@ -21,13 +24,17 @@ function normalizeProduct(article) {
     category: article.category ? String(article.category) : '',
     categoryName: article.category_name,
     price: Number(article.unit_price),
+    discountPercentage: Number(article.discount_percentage ?? 0),
     stock: Number(article.stock?.quantity ?? 0),
     minStock: Number(article.stock?.min_quantity ?? 0),
     unit: article.unit_measure || 'unité',
     description: article.description || '',
-    image: image && image.startsWith('/') && apiOrigin ? `${apiOrigin}${image}` : image,
+    image: resolveImageUrl(article.image),
+    images: (article.images ?? []).map((image) => ({ ...image, image: resolveImageUrl(image.image) })),
     articleStatus: article.status,
     articleStatusLabel: articleStates[article.status] ?? article.status,
+    hasPendingChanges: Boolean(article.has_pending_changes),
+    moderationNote: article.moderation_note || '',
     updatedAt: article.updated_at ? new Intl.DateTimeFormat('fr-CD', { dateStyle: 'medium' }).format(new Date(article.updated_at)) : '—',
   }
 }
@@ -100,24 +107,39 @@ export default function InventoryPage() {
   async function saveProduct(form) {
     setIsSaving(true)
     setFormError('')
-    const payload = {
-      name: form.name.trim(),
-      category: form.category || null,
-      unit_price: form.price,
-      unit_measure: form.unit,
-      description: form.description.trim(),
-      stock: { quantity: form.stock, min_quantity: form.minStock },
+    const payload = new FormData()
+    payload.append('name', form.name.trim())
+    if (form.category) payload.append('category', form.category)
+    payload.append('unit_price', String(form.price))
+    payload.append('discount_percentage', String(form.discountPercentage))
+    payload.append('unit_measure', form.unit)
+    payload.append('description', form.description.trim())
+    payload.append('stock', JSON.stringify({ quantity: form.stock, min_quantity: form.minStock }))
+    if (form.imageFile) payload.append('image', form.imageFile)
+    for (const image of form.additionalImageFiles ?? []) {
+      payload.append('additional_images', image)
     }
     try {
+      let savedArticle
       if (editingProduct) {
-        await apiAuth.patch(`/marketplace/articles/${editingProduct.id}/`, payload)
+        const response = await apiAuth.patch(`/marketplace/articles/${editingProduct.id}/`, payload)
+        savedArticle = response.data
       } else {
-        await apiAuth.post('/marketplace/articles/mine/', payload)
+        const response = await apiAuth.post('/marketplace/articles/mine/', payload)
+        savedArticle = response.data
       }
       await loadInventory()
       setFormOpen(false)
       setEditingProduct(null)
-      setToastMessage(editingProduct ? 'Le produit a été mis à jour.' : 'Le produit a été ajouté à votre inventaire.')
+      if (editingProduct && savedArticle.has_pending_changes) {
+        setToastMessage('La modification attend une validation. La version déjà publiée reste visible.')
+      } else if (savedArticle.status === 'PENDING') {
+        setToastMessage('Le produit a été transmis à l’équipe pour validation.')
+      } else if (savedArticle.status === 'PUBLISHED') {
+        setToastMessage(editingProduct ? 'Le produit a été mis à jour.' : 'Le produit est publié sur la Marketplace.')
+      } else {
+        setToastMessage('Le produit a été enregistré dans votre inventaire.')
+      }
     } catch (error) {
       setFormError(getApiErrorMessage(error))
     } finally {

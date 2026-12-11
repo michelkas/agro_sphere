@@ -51,10 +51,12 @@ class RoleRequestSerializer(serializers.ModelSerializer):
 
     def validate_role_id(self, role):
         user = self.context["request"].user
+        if RoleRequest.objects.filter(user=user, status=RoleRequest.Status.PENDING).exists():
+            raise serializers.ValidationError(
+                "Une demande de rôle est déjà en cours. Attendez son approbation ou son refus avant d’en envoyer une autre."
+            )
         if UserRole.objects.filter(user=user, role=role).exists():
             raise serializers.ValidationError("Ce rôle est déjà attribué à votre compte.")
-        if RoleRequest.objects.filter(user=user, role=role, status=RoleRequest.Status.PENDING).exists():
-            raise serializers.ValidationError("Une demande pour ce rôle est déjà en cours.")
         return role
 
 

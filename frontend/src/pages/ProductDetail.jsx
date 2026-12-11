@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import catalogueProduits from '../data/products.js'
 import ProductGallery from '../components/product-detail/ProductGallery.jsx'
@@ -40,6 +40,7 @@ function toMarketplaceProduct(article) {
     seller: article.seller,
     stock: article.stock,
     available: article.can_be_purchased ?? article.is_available ?? false,
+    isOwner: article.is_owner === true,
     isMarketplaceArticle: true,
   }
 }
@@ -68,7 +69,9 @@ export default function ProductDetail() {
   const { slug = '' } = useParams()
   const location = useLocation()
   const navigate = useNavigate()
-  const [activeTab, setActiveTab] = useState('description')
+  const [tabState, setTabState] = useState({ locationKey: location.key, value: 'description' })
+  const activeTab = tabState.locationKey === location.key ? tabState.value : 'description'
+  const setActiveTab = (value) => setTabState({ locationKey: location.key, value })
   const incomingProduct = location.state?.product
   const stateId = UUID_PATTERN.test(String(incomingProduct?.id ?? ''))
     ? String(incomingProduct.id).toLowerCase()
@@ -98,10 +101,6 @@ export default function ProductDetail() {
       galerie: selectedProduct.galerie ?? selectedProduct.images ?? [selectedProduct.image ?? referenceProduct.image],
     }
   }, [article, articleId, incomingProduct, slug])
-
-  useEffect(() => {
-    setActiveTab('description')
-  }, [location.key])
 
   function openRelatedProduct(relatedProduct, relatedSlug) {
     navigate(`/produit/${relatedSlug}`, { state: { product: relatedProduct } })

@@ -145,7 +145,7 @@
 .account-panel-heading > a .bi { margin-left: 4px; }
 
 .account-order-list { display: grid; }
-.account-order { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 18px 0; border-bottom: 1px solid #edf0ec; }
+.account-order { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 18px 0; border-bottom: 1px solid #edf0ec; }
 .account-order:last-child { border-bottom: 0; }
 .account-order-icon { background: #f0f4ed; color: #4a7653; }
 .account-order-main { min-width: 0; }
@@ -154,6 +154,8 @@
 .account-order-main p { overflow: hidden; margin: 5px 0 4px; color: #7d887f; font-size: .73rem; text-overflow: ellipsis; white-space: nowrap; }
 .account-order-main > small { color: #9aa39b; font-size: .68rem; }
 .account-order-total { color: #2a392e; font-size: .79rem; white-space: nowrap; }
+.account-order-follow { display: inline-flex; align-items: center; gap: 5px; color: #4d7650; font-size: .72rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.account-order-follow:hover { color: #285a34; text-decoration: underline; }
 .account-status, .account-request-state { display: inline-flex; align-items: center; min-height: 22px; padding: 2px 8px; border-radius: 999px; background: #eff2ef; color: #667369; font-size: .64rem; font-weight: 650; white-space: nowrap; }
 .account-status--pending, .account-status--confirmed { background: #fff4df; color: #a8751e; }
 .account-status--processing, .account-status--shipped { background: #edf2ff; color: #526db1; }
@@ -185,6 +187,11 @@
 .account-active-tag { margin-left: auto; color: #4b814f; font-size: .64rem; font-weight: 700; }
 
 .account-role-request, .account-request-history { margin-top: 19px; padding-top: 17px; border-top: 1px solid #e9ede8; }
+.account-request-pending { display: flex; align-items: flex-start; gap: 11px; margin-top: 17px; padding: 13px; border: 1px solid #efdfb9; border-radius: 10px; background: #fffaf0; }
+.account-request-pending-icon { display: grid; width: 32px; height: 32px; flex: 0 0 32px; place-items: center; border-radius: 9px; background: #fff0cc; color: #a7751f; }
+.account-request-pending strong { color: #72551c; font-size: .73rem; }
+.account-request-pending p { margin: 5px 0; color: #88764d; font-size: .67rem; line-height: 1.5; }
+.account-request-pending small { color: #9b8a62; font-size: .63rem; }
 .account-role-request h3, .account-request-history h3 { margin: 0 0 12px; color: #38473c; font-size: .79rem; font-weight: 700; }
 .account-role-request label { display: block; margin: 10px 0 5px; color: #647167; font-size: .67rem; font-weight: 650; }
 .account-role-request label span { color: #9aa39b; font-weight: 400; }
@@ -232,5 +239,6 @@
   .account-order { grid-template-columns: 35px minmax(0, 1fr); gap: 10px; }
   .account-order-icon { width: 35px; height: 35px; flex-basis: 35px; }
   .account-order-total { grid-column: 2; margin-top: -5px; }
+  .account-order-follow { grid-column: 2; justify-self: start; margin-top: -5px; }
   .account-order-main p { white-space: normal; }
 }

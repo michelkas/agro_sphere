@@ -314,6 +314,21 @@
   display: flex;
   gap: 9px;
 }
+.pd-owner-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 14px 0;
+  padding: 11px 12px;
+  border: 1px solid #dfe7d9;
+  border-radius: 7px;
+  background: #f7faf4;
+  color: #526557;
+  font-size: .78rem;
+  line-height: 1.45;
+}
+.pd-owner-notice > .bi { flex: 0 0 auto; color: #54794a; }
+.pd-owner-notice a { color: #315e3b; }
 .pd-add-cart {
   display: inline-flex;
   min-height: 48px;
@@ -355,6 +370,7 @@
 .pd-favorite.is-active {
   color: #bd4850;
 }
+.pd-favorite:disabled { color: #aab2aa; cursor: not-allowed; opacity: .6; }
 .pd-benefits {
   display: flex;
   flex-wrap: wrap;

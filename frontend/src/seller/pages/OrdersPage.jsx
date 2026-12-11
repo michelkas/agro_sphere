@@ -17,8 +17,14 @@ const orderStatus = {
   SHIPPED: 'Expédiée',
   DELIVERED: 'Livrée',
   CANCELLED: 'Annulée',
+  REFUNDED: 'Remboursée',
 }
-const paymentStatus = { PENDING: 'En attente', PAID: 'Payé', FAILED: 'Échoué', REFUNDED: 'Remboursé' }
+const paymentStatus = { PENDING: 'En attente', PROCESSING: 'En cours', SUCCESS: 'Payé', PAID: 'Payé', FAILED: 'Échoué', CANCELLED: 'Annulé', REFUNDED: 'Remboursé' }
+const nextSellerStatuses = {
+  CONFIRMED: [{ value: 'PROCESSING', label: 'En préparation' }],
+  PROCESSING: [{ value: 'SHIPPED', label: 'Expédiée' }],
+  SHIPPED: [{ value: 'DELIVERED', label: 'Livrée' }],
+}
 const dateFormatter = new Intl.DateTimeFormat('fr-CD', { dateStyle: 'medium', timeStyle: 'short' })
 
 function initialsFor(name) {
@@ -27,15 +33,19 @@ function initialsFor(name) {
 
 function normalizeOrder(order) {
   return {
-    id: order.id,
+    id: order.order_uuid,
+    displayId: order.id,
     customer: order.customer,
     initials: initialsFor(order.customer),
     date: order.date ? dateFormatter.format(new Date(order.date)) : '—',
     itemCount: Number(order.item_count || 0),
     total: Number(order.total || 0),
     status: orderStatus[order.status] ?? order.status,
+    statusCode: order.status,
     payment: paymentStatus[order.payment] ?? order.payment,
-    items: order.items.map((item) => `${item.product_name} × ${item.quantity}`),
+    items: order.items,
+    shippingAddress: order.shipping_address,
+    nextStatuses: nextSellerStatuses[order.status] ?? [],
   }
 }
 
@@ -47,6 +57,8 @@ export default function OrdersPage() {
   const [selectedOrder, setSelectedOrder] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [pageError, setPageError] = useState('')
+  const [updatingOrderId, setUpdatingOrderId] = useState('')
+  const [notice, setNotice] = useState('')
 
   useEffect(() => {
     let active = true
@@ -61,13 +73,13 @@ export default function OrdersPage() {
   }, [])
 
   const filteredOrders = useMemo(() => orders.filter((order) => {
-    const matchesSearch = `${order.id} ${order.customer}`.toLocaleLowerCase('fr').includes(search.toLocaleLowerCase('fr'))
+    const matchesSearch = `${order.displayId} ${order.customer}`.toLocaleLowerCase('fr').includes(search.toLocaleLowerCase('fr'))
     return matchesSearch && (statusFilter === 'Tous les statuts' || order.status === statusFilter)
   }), [orders, search, statusFilter])
 
   const pendingCount = orders.filter((order) => ['À confirmer', 'Confirmée'].includes(order.status)).length
   const processingCount = orders.filter((order) => order.status === 'En préparation').length
-  const totalRevenue = orders.filter((order) => order.status !== 'Annulée').reduce((sum, order) => sum + order.total, 0)
+  const totalRevenue = orders.filter((order) => order.payment === 'Payé' && order.status !== 'Remboursée').reduce((sum, order) => sum + order.total, 0)
 
   function updateSearch(value) {
     if (value) setSearchParams({ search: value }, { replace: true })
@@ -77,8 +89,25 @@ export default function OrdersPage() {
   function exportOrders() {
     downloadCsv('agrosphere-commandes.csv', [
       ['Commande', 'Client', 'Date', 'Articles', 'Montant CDF', 'Statut', 'Paiement'],
-      ...filteredOrders.map((order) => [order.id, order.customer, order.date, order.itemCount, order.total, order.status, order.payment]),
+      ...filteredOrders.map((order) => [order.displayId, order.customer, order.date, order.itemCount, order.total, order.status, order.payment]),
     ])
+  }
+
+  async function updateOrderStatus(orderUuid, status) {
+    setUpdatingOrderId(orderUuid)
+    setPageError('')
+    setNotice('')
+    try {
+      const { data } = await apiAuth.patch(`/seller/orders/${orderUuid}/status/`, { status })
+      const updatedOrder = normalizeOrder(data)
+      setOrders((current) => current.map((order) => order.id === orderUuid ? updatedOrder : order))
+      setSelectedOrder(updatedOrder)
+      setNotice(`La commande ${updatedOrder.displayId} est maintenant « ${updatedOrder.status.toLowerCase()} ».`)
+    } catch (error) {
+      setPageError(getApiErrorMessage(error))
+    } finally {
+      setUpdatingOrderId('')
+    }
   }
 
   return (
@@ -95,6 +124,7 @@ export default function OrdersPage() {
       />
 
       {pageError ? <p className="seller-page-error" role="alert">{pageError}</p> : null}
+      {notice ? <p className="seller-page-success" role="status">{notice}</p> : null}
 
       <section className="seller-metrics-grid seller-metrics-grid-compact" aria-label="Résumé des commandes">
         <MetricCard label="Commandes reçues" value={isLoading ? '—' : formatNumber(orders.length)} change="Enregistrées" comparison="contenant vos produits" icon="bi-receipt" tone="blue" trend="neutral" />
@@ -118,7 +148,7 @@ export default function OrdersPage() {
           <label className="seller-filter-select">
             <span className="visually-hidden">Filtrer les commandes par statut</span>
             <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
-              {['Tous les statuts', 'À confirmer', 'Confirmée', 'En préparation', 'Expédiée', 'Livrée', 'Annulée'].map((status) => <option key={status}>{status}</option>)}
+              {['Tous les statuts', 'À confirmer', 'Confirmée', 'En préparation', 'Expédiée', 'Livrée', 'Annulée', 'Remboursée'].map((status) => <option key={status}>{status}</option>)}
             </select>
           </label>
         </div>
@@ -128,7 +158,12 @@ export default function OrdersPage() {
         )}
       </Panel>
 
-      <OrderDetailsModal order={selectedOrder} onClose={() => setSelectedOrder(null)} readOnly />
+      <OrderDetailsModal
+        order={selectedOrder}
+        onClose={() => setSelectedOrder(null)}
+        onStatusChange={updateOrderStatus}
+        updating={Boolean(updatingOrderId)}
+      />
     </div>
   )
 }

@@ -25,13 +25,21 @@ class OrderStatus(models.TextChoices):
     SHIPPED = "SHIPPED", "Expédié"
     DELIVERED = "DELIVERED", "Livré"
     CANCELLED = "CANCELLED", "Annulé"
+    REFUNDED = "REFUNDED", "Remboursé"
 
 
 class PaymentStatus(models.TextChoices):
     PENDING = "PENDING", "En attente"
-    PAID = "PAID", "Payé"
+    PROCESSING = "PROCESSING", "En cours de traitement"
+    SUCCESS = "SUCCESS", "Réussi"
     FAILED = "FAILED", "Échoué"
+    CANCELLED = "CANCELLED", "Annulé"
     REFUNDED = "REFUNDED", "Remboursé"
+
+
+class PaymentMethod(models.TextChoices):
+    MOBILE_MONEY = "MOBILE_MONEY", "Mobile Money"
+    CARD = "CARD", "Carte bancaire"
 
 
 class Cart(TimeStampedModel):
@@ -44,6 +52,13 @@ class Cart(TimeStampedModel):
         verbose_name_plural = "Paniers"
         ordering = ("-updated_at",)
         indexes = [models.Index(fields=("user", "status"))]
+        constraints = [
+            models.UniqueConstraint(
+                fields=("user",),
+                condition=models.Q(status="PENDING"),
+                name="one_pending_cart_per_user",
+            ),
+        ]
 
     def __str__(self):
         return f"Panier {self.id} — {self.user} — {self.get_status_display()}"
@@ -103,12 +118,24 @@ class Order(TimeStampedModel):
     status = models.CharField(max_length=20, choices=OrderStatus.choices, default=OrderStatus.PENDING)
     shipping_address = models.TextField()
     payment_status = models.CharField(max_length=20, choices=PaymentStatus.choices, default=PaymentStatus.PENDING)
+    idempotency_key = models.CharField(max_length=80, blank=True)
+    request_fingerprint = models.CharField(max_length=64, blank=True)
+    reservation_expires_at = models.DateTimeField(null=True, blank=True)
+    cancellation_requested_at = models.DateTimeField(null=True, blank=True)
+    cancellation_reason = models.CharField(max_length=500, blank=True)
 
     class Meta:
         verbose_name = "Commande"
         verbose_name_plural = "Commandes"
         ordering = ("-created_at",)
         indexes = [models.Index(fields=("user", "status")), models.Index(fields=("payment_status",))]
+        constraints = [
+            models.UniqueConstraint(
+                fields=("user", "idempotency_key"),
+                condition=~models.Q(idempotency_key=""),
+                name="unique_user_checkout_idempotency_key",
+            ),
+        ]
 
     def __str__(self):
         return f"Commande {self.order_number} — {self.get_status_display()}"
@@ -130,10 +157,17 @@ class OrderItem(TimeStampedModel):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="items")
     # Keep historical order data when an article is later removed from the catalogue.
     article = models.ForeignKey("marketplace.Article", on_delete=models.SET_NULL, null=True, blank=True, related_name="order_items")
+    seller = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="sold_order_items")
+    seller_name = models.CharField(max_length=255, blank=True)
     product_name = models.CharField(max_length=255)
+    category_name = models.CharField(max_length=255, blank=True)
+    unit_measure = models.CharField(max_length=50, blank=True)
+    product_reference = models.CharField(max_length=100, blank=True)
+    product_image = models.CharField(max_length=512, blank=True)
     quantity = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1)])
     unit_price = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal("0.00"))])
     subtotal = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"), validators=[MinValueValidator(Decimal("0.00"))])
+    stock_reserved = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = "Ligne de commande"
@@ -167,6 +201,7 @@ class Payment(TimeStampedModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     order = models.OneToOneField(Order, on_delete=models.CASCADE, related_name="payment")
     amount = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(Decimal("0.00"))])
+    currency = models.CharField(max_length=3, default="CDF")
     payment_method = models.CharField(max_length=50)
     payment_status = models.CharField(max_length=20, choices=PaymentStatus.choices, default=PaymentStatus.PENDING)
     transaction_reference = models.CharField(max_length=100, blank=True)
@@ -177,6 +212,40 @@ class Payment(TimeStampedModel):
 
     def __str__(self):
         return f"Paiement {self.order.order_number} — {self.get_payment_status_display()}"
+
+
+class PaymentTransaction(TimeStampedModel):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    payment = models.ForeignKey(Payment, on_delete=models.CASCADE, related_name="transactions")
+    reference = models.CharField(max_length=32, unique=True, editable=False)
+    idempotency_key = models.CharField(max_length=80)
+    amount = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(Decimal("0.00"))])
+    currency = models.CharField(max_length=3, default="CDF")
+    payment_method = models.CharField(max_length=50, choices=PaymentMethod.choices)
+    provider = models.CharField(max_length=32, default="sandbox")
+    status = models.CharField(max_length=20, choices=PaymentStatus.choices, default=PaymentStatus.PENDING)
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    external_reference = models.CharField(max_length=100, blank=True)
+
+    class Meta:
+        verbose_name = "Transaction de paiement"
+        verbose_name_plural = "Transactions de paiement"
+        ordering = ("-created_at",)
+        indexes = [models.Index(fields=("payment", "status"))]
+        constraints = [
+            models.UniqueConstraint(
+                fields=("payment", "idempotency_key"),
+                name="unique_payment_attempt_idempotency_key",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.reference} — {self.get_status_display()}"
+
+    def save(self, *args, **kwargs):
+        if not self.reference:
+            self.reference = f"AS-{uuid.uuid4().hex[:20].upper()}"
+        super().save(*args, **kwargs)
 
 
 class Delivery(TimeStampedModel):

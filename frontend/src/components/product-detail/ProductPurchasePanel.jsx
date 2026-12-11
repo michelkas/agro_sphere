@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import useCommerce from '../../context/useCommerce.js'
 import { formatPrix, productFormats } from './productDetailData.js'
 
 export default function ProductPurchasePanel({ product, onShowReviews }) {
@@ -6,7 +8,10 @@ export default function ProductPurchasePanel({ product, onShowReviews }) {
   const [quantity, setQuantity] = useState(1)
   const [favorite, setFavorite] = useState(false)
   const [added, setAdded] = useState(false)
+  const commerce = useCommerce()
   const isMarketplaceArticle = product.isMarketplaceArticle === true
+  const isOwner = isMarketplaceArticle && product.isOwner === true
+  const isFavorite = isMarketplaceArticle ? commerce.isFavorite(product.id) : favorite
   const unitPrice = Number(product.prix ?? 2500)
   const activeFormatOption = productFormats[activeFormat]
   const selectedPrice = isMarketplaceArticle
@@ -18,6 +23,30 @@ export default function ProductPurchasePanel({ product, onShowReviews }) {
   const hasTrackedStock = product.stock?.quantity != null && Number.isFinite(stockQuantity)
   const maxQuantity = hasTrackedStock ? Math.max(stockQuantity, 1) : 99
   const available = !isMarketplaceArticle || product.available === true
+
+  async function addProductToCart() {
+    if (isMarketplaceArticle) {
+      try {
+        await commerce.addToCart(product.id, quantity)
+      } catch {
+        // CommerceProvider displays the API error.
+      }
+      return
+    }
+    setAdded(true)
+  }
+
+  async function toggleProductFavorite() {
+    if (isMarketplaceArticle) {
+      try {
+        await commerce.toggleFavorite(product.id)
+      } catch {
+        // CommerceProvider displays the API error.
+      }
+      return
+    }
+    setFavorite((value) => !value)
+  }
 
   const formatAmount = (value) => new Intl.NumberFormat('fr-CD', {
     minimumFractionDigits: 0,
@@ -120,29 +149,36 @@ export default function ProductPurchasePanel({ product, onShowReviews }) {
           <span>Plus que 6 en stock</span>
         </p>
       )}
-      <div className="pd-actions">
-        <button
-          type="button"
-          className="pd-add-cart"
-          disabled={!available}
-          onClick={() => setAdded(true)}
-        >
-          <i
-            className={`bi ${added ? 'bi-check2' : 'bi-bag-plus'}`}
-            aria-hidden="true"
-          />
-          {!available ? 'Indisponible' : added ? 'Ajouté au panier' : 'Ajouter au panier'}
-        </button>
-        <button
-          type="button"
-          className={`pd-favorite ${favorite ? 'is-active' : ''}`}
-          onClick={() => setFavorite((value) => !value)}
-          aria-label={favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-          aria-pressed={favorite}
-        >
-          <i className={`bi ${favorite ? 'bi-heart-fill' : 'bi-heart'}`} aria-hidden="true" />
-        </button>
-      </div>
+      {isMarketplaceArticle && isOwner ? (
+        <p className="pd-owner-notice"><i className="bi bi-shop" aria-hidden="true" /> Votre produit</p>
+      ) : isMarketplaceArticle && !commerce.canShop ? (
+        <p className="pd-owner-notice">
+          <i className="bi bi-person-lock" aria-hidden="true" />
+          <Link to="/connexion">Connectez-vous avec un compte acheteur pour acheter ou enregistrer cet article.</Link>
+        </p>
+      ) : (
+        <div className="pd-actions">
+          <button
+            type="button"
+            className="pd-add-cart"
+            disabled={!available}
+            onClick={addProductToCart}
+          >
+            <i className={`bi ${added && !isMarketplaceArticle ? 'bi-check2' : 'bi-bag-plus'}`} aria-hidden="true" />
+            {!available ? 'Indisponible' : added && !isMarketplaceArticle ? 'Ajouté au panier' : 'Ajouter au panier'}
+          </button>
+          <button
+            type="button"
+            className={`pd-favorite ${isFavorite ? 'is-active' : ''}`}
+            disabled={isMarketplaceArticle && !available && !isFavorite}
+            onClick={toggleProductFavorite}
+            aria-label={isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+            aria-pressed={isFavorite}
+          >
+            <i className={`bi ${isFavorite ? 'bi-heart-fill' : 'bi-heart'}`} aria-hidden="true" />
+          </button>
+        </div>
+      )}
       <ul className="pd-benefits">
         {isMarketplaceArticle ? (
           <>

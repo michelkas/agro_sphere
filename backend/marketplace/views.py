@@ -2,22 +2,32 @@ from decimal import Decimal, InvalidOperation
 
 from django.db.models import DecimalField, ExpressionWrapper, F, Q, Value
 from django.db.models.functions import Cast, Coalesce, Round
+from django.db import transaction
 from rest_framework import generics, permissions, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from django.shortcuts import get_object_or_404
 from datetime import timedelta
-from django.utils import timezone   
+from django.utils import timezone
 
 from accounts.permissions import IsActiveSeller
-from .models import Article, ArticleStatus, Category
-from .serializers import ArticleSerializer, CategorySerializer
+from .models import Article, ArticleStatus, Category, Favorite
+from .permissions import IsActiveBuyer, validate_buyer_purchase
+from .serializers import ArticleSerializer, CategorySerializer, FavoriteSerializer
 
 
 class IsOwnerOrReadOnly(permissions.BasePermission):
     def has_object_permission(self, request, view, obj):
         return request.method in permissions.SAFE_METHODS or obj.user_id == request.user.id
+
+
+def public_articles():
+    return Article.objects.filter(
+        status=ArticleStatus.PUBLISHED,
+        is_available=True,
+        category__is_active=True,
+    )
 
 
 class CategoryListView(generics.ListAPIView):
@@ -37,12 +47,7 @@ class ArticleListCreateView(generics.ListCreateAPIView):
         return [permissions.AllowAny()]
 
     def get_queryset(self):
-        queryset = Article.objects.select_related("user", "category", "stock").prefetch_related("images")
-        public_products = queryset.filter(status=ArticleStatus.PUBLISHED, is_available=True)
-        if self.request.user.is_authenticated:
-            queryset = public_products | queryset.filter(user=self.request.user).exclude(status=ArticleStatus.ARCHIVED)
-        else:
-            queryset = public_products
+        queryset = public_articles().select_related("user", "category", "stock").prefetch_related("images")
         category = self.request.query_params.get("category")
         search = self.request.query_params.get("search")
         if category:
@@ -126,8 +131,8 @@ class NewArticleListCreateView(generics.ListAPIView):
     def get_queryset(self):
         last_week = timezone.now() - timedelta(days=7)
 
-        queryset = Article.objects.select_related("user", "category", "stock").prefetch_related("images")
-        queryset = queryset.filter(status=ArticleStatus.PUBLISHED, is_available=True, created_at__gte=last_week)
+        queryset = public_articles().select_related("user", "category", "stock").prefetch_related("images")
+        queryset = queryset.filter(created_at__gte=last_week)
         return queryset.order_by("-created_at")[:10]
 
 
@@ -142,14 +147,17 @@ class ArticleDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def get_queryset(self):
         queryset = Article.objects.select_related("user", "category", "stock").prefetch_related("images")
+        visible = Q(status=ArticleStatus.PUBLISHED, is_available=True, category__is_active=True)
         if self.request.user.is_authenticated:
-            return queryset.filter(status=ArticleStatus.PUBLISHED) | queryset.filter(user=self.request.user)
-        return queryset.filter(status=ArticleStatus.PUBLISHED, is_available=True)
+            visible |= Q(user=self.request.user)
+        return queryset.filter(visible).exclude(status=ArticleStatus.ARCHIVED)
 
     def perform_destroy(self, instance):
         instance.status = ArticleStatus.ARCHIVED
         instance.is_available = False
-        instance.save(update_fields=("status", "is_available", "updated_at"))
+        instance.pending_changes = {}
+        instance.pending_image = None
+        instance.save(update_fields=("status", "is_available", "pending_changes", "pending_image", "updated_at"))
 
 
 class ArticleSubmitView(APIView):
@@ -159,6 +167,40 @@ class ArticleSubmitView(APIView):
         article = get_object_or_404(Article, id=id, user=request.user)
         if article.status not in (ArticleStatus.DRAFT, ArticleStatus.REJECTED):
             raise ValidationError({"status": "Seul un brouillon ou un article refusé peut être soumis."})
-        article.status = ArticleStatus.PENDING
-        article.save(update_fields=("status", "updated_at"))
-        return Response(ArticleSerializer(article, context={"request": request}).data, status=status.HTTP_200_OK)
+        serializer = ArticleSerializer(article, data={}, partial=True, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        article.status = ArticleStatus.PENDING if article.category.requires_approval else ArticleStatus.PUBLISHED
+        article.moderation_note = ""
+        article.moderated_at = None
+        article.moderated_by = None
+        article.save(update_fields=("status", "moderation_note", "moderated_at", "moderated_by", "updated_at"))
+        return Response(serializer.to_representation(article), status=status.HTTP_200_OK)
+
+
+class FavoriteListCreateView(generics.ListCreateAPIView):
+    serializer_class = FavoriteSerializer
+    permission_classes = (permissions.IsAuthenticated, IsActiveBuyer)
+
+    def get_queryset(self):
+        return Favorite.objects.filter(user=self.request.user).select_related(
+            "article", "article__user", "article__category", "article__stock"
+        ).prefetch_related("article__images")
+
+    @transaction.atomic
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        article = Article.objects.select_for_update().get(pk=serializer.validated_data["article"].pk)
+        validate_buyer_purchase(request.user, article)
+        favorite, created = Favorite.objects.get_or_create(user=request.user, article=article)
+        output = self.get_serializer(favorite)
+        return Response(output.data, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
+
+
+class FavoriteDetailView(generics.DestroyAPIView):
+    permission_classes = (permissions.IsAuthenticated, IsActiveBuyer)
+    lookup_field = "article_id"
+    lookup_url_kwarg = "article_id"
+
+    def get_queryset(self):
+        return Favorite.objects.filter(user=self.request.user)

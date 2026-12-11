@@ -2,6 +2,8 @@ import { useCallback } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
 import Navbar from '../components/navbar/Navbar.jsx'
 import Footer from '../components/footer/Footer.jsx'
+import { CommerceProvider } from '../context/CommerceContext.jsx'
+import '../context/commerce.css'
 
 /** Cadre partagé par toutes les pages de la boutique. */
 export default function StoreLayout() {
@@ -13,10 +15,12 @@ export default function StoreLayout() {
   }, [navigate])
 
   return (
-    <div className="agro-site-shell">
-      <Navbar onSearch={rechercherProduits} />
-      <Outlet />
-      <Footer />
-    </div>
+    <CommerceProvider>
+      <div className="agro-site-shell">
+        <Navbar onSearch={rechercherProduits} />
+        <Outlet />
+        <Footer />
+      </div>
+    </CommerceProvider>
   )
 }

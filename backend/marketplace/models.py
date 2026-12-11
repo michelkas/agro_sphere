@@ -4,7 +4,8 @@ from decimal import Decimal, ROUND_HALF_UP
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
-from django.db import models
+from django.db import models, transaction
+from django.utils import timezone
 
 from core.models import TimeStampedModel
 
@@ -14,6 +15,16 @@ class Category(TimeStampedModel):
     image = models.ImageField(upload_to="category_images/", blank=True, null=True)
     description = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
+    requires_approval = models.BooleanField(
+        "Validation administrative requise",
+        default=False,
+        help_text="Les nouveaux produits de cette catégorie attendront l’approbation d’un administrateur.",
+    )
+    publication_guidelines = models.TextField(
+        "Consignes de publication",
+        blank=True,
+        help_text="Consignes ou justificatifs à examiner pour cette catégorie.",
+    )
 
     class Meta:
         verbose_name = "Catégorie"
@@ -54,6 +65,17 @@ class Article(TimeStampedModel):
     status = models.CharField(max_length=20, choices=ArticleStatus.choices, default=ArticleStatus.DRAFT)
     reference = models.CharField(max_length=100, unique=True, editable=False)
     is_available = models.BooleanField(default=True)
+    pending_changes = models.JSONField(default=dict, blank=True)
+    pending_image = models.ImageField(upload_to="article_pending_images/", blank=True, null=True)
+    moderation_note = models.TextField(blank=True)
+    moderated_at = models.DateTimeField(null=True, blank=True)
+    moderated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="moderated_articles",
+    )
 
 
     class Meta:
@@ -75,12 +97,129 @@ class Article(TimeStampedModel):
 
     @property
     def can_be_purchased(self):
-        return self.status == ArticleStatus.PUBLISHED and self.is_available and self.in_stock
+        if self.status != ArticleStatus.PUBLISHED or not self.is_available or not self.in_stock:
+            return False
+        try:
+            return self.category.is_active
+        except Category.DoesNotExist:
+            return False
+
+    @property
+    def has_pending_changes(self):
+        return bool(self.pending_changes)
+
+    def publication_errors(self):
+        errors = {}
+        if not self.name or not self.name.strip():
+            errors["name"] = "Le nom du produit est obligatoire."
+        if self.unit_price is None or self.unit_price <= 0:
+            errors["unit_price"] = "Le prix doit être supérieur à zéro."
+        if not self.unit_measure or not self.unit_measure.strip():
+            errors["unit_measure"] = "L’unité de vente est obligatoire."
+        if not self.category_id:
+            errors["category"] = "Choisissez une catégorie active."
+        else:
+            try:
+                category_is_active = self.category.is_active
+            except Category.DoesNotExist:
+                category_is_active = False
+            if not category_is_active:
+                errors["category"] = "Cette catégorie n’accepte plus de publications."
+        return errors
+
+    def _record_moderation(self, moderator, note):
+        self.moderated_by = moderator
+        self.moderated_at = timezone.now()
+        self.moderation_note = note
+
+    def approve(self, moderator):
+        if self.status not in (ArticleStatus.PENDING, ArticleStatus.PUBLISHED, ArticleStatus.SUSPENDED):
+            raise ValidationError("Seul un produit en attente ou une modification en attente peut être approuvé.")
+        if self.status != ArticleStatus.PENDING and not self.has_pending_changes:
+            raise ValidationError("Aucune modification n’attend une approbation.")
+
+        for field, value in self.pending_changes.items():
+            if field == "category_id":
+                self.category_id = value
+            elif field == "additional_images":
+                continue
+            elif field == "image":
+                if self.pending_image:
+                    self.image = self.pending_image.name
+            elif field == "unit_price":
+                self.unit_price = Decimal(value)
+            elif field == "discounte_percentage":
+                self.discounte_percentage = int(value) if value is not None else None
+            else:
+                setattr(self, field, value)
+        if self.pending_changes.get("additional_images"):
+            ArticleImage.objects.filter(article=self, is_pending=True).update(
+                is_pending=False,
+                updated_at=timezone.now(),
+            )
+        self.pending_changes = {}
+        self.pending_image = None
+        errors = self.publication_errors()
+        if errors:
+            raise ValidationError(errors)
+
+        was_already_published = self.status == ArticleStatus.PUBLISHED
+        self.status = ArticleStatus.PUBLISHED
+        if not was_already_published:
+            self.is_available = True
+        self._record_moderation(moderator, "Votre produit a été approuvé et publié.")
+        self.save()
+
+    def reject(self, moderator, reason):
+        if self.status not in (ArticleStatus.PENDING, ArticleStatus.PUBLISHED, ArticleStatus.SUSPENDED):
+            raise ValidationError("Ce produit ne comporte aucune demande en attente.")
+        if self.status != ArticleStatus.PENDING and not self.has_pending_changes:
+            raise ValidationError("Aucune modification n’attend une décision.")
+        if not reason or not reason.strip():
+            raise ValidationError("Un motif est obligatoire pour refuser un produit.")
+
+        pending_image_name = self.pending_image.name if self.pending_image else None
+        pending_image_storage = self.pending_image.storage if self.pending_image else None
+        if self.pending_changes.get("additional_images"):
+            pending_images = list(ArticleImage.objects.filter(article=self, is_pending=True))
+            ArticleImage.objects.filter(pk__in=[image.pk for image in pending_images]).delete()
+            for pending_image in pending_images:
+                image_name = pending_image.image.name
+                image_storage = pending_image.image.storage
+                transaction.on_commit(lambda name=image_name, storage=image_storage: storage.delete(name))
+        self.pending_changes = {}
+        self.pending_image = None
+        if self.status == ArticleStatus.PENDING:
+            self.status = ArticleStatus.REJECTED
+        self._record_moderation(moderator, f"Votre produit a été refusé : {reason.strip()}")
+        self.save()
+        if pending_image_name and pending_image_storage:
+            transaction.on_commit(lambda: pending_image_storage.delete(pending_image_name))
+
+    def suspend(self, moderator, reason=""):
+        if self.status != ArticleStatus.PUBLISHED:
+            raise ValidationError("Seul un produit publié peut être suspendu.")
+        self.status = ArticleStatus.SUSPENDED
+        self.is_available = False
+        note = reason.strip() or "Votre produit a été suspendu par l’équipe de modération."
+        self._record_moderation(moderator, note)
+        self.save()
+
+    def reactivate(self, moderator):
+        if self.status != ArticleStatus.SUSPENDED:
+            raise ValidationError("Seul un produit suspendu peut être réactivé.")
+        errors = self.publication_errors()
+        if errors:
+            raise ValidationError(errors)
+        self.status = ArticleStatus.PUBLISHED
+        self.is_available = True
+        self._record_moderation(moderator, "Votre produit a été réactivé et est de nouveau publié.")
+        self.save()
 
     @property
     def discounted_price(self):
         """Return the unit price after applying the discount percentage."""
-        discount = Decimal(self.discounte_percentage) / Decimal("100")
+        discount = Decimal(self.discounte_percentage or 0) / Decimal("100")
         return (self.unit_price * (Decimal("1") - discount)).quantize(
             Decimal("0.01"), rounding=ROUND_HALF_UP
         )
@@ -90,7 +229,7 @@ class Article(TimeStampedModel):
             self.reference = uuid.uuid4().hex[:12].upper()
         if self.unit_price < 0:
             raise ValidationError({"unit_price": "Le prix ne peut pas être négatif."})
-        if not 0 <= self.discounte_percentage <= 100:
+        if not 0 <= (self.discounte_percentage or 0) <= 100:
             raise ValidationError({"discounte_percentage": "La réduction doit être comprise entre 0 et 100 %."})
         super().save(*args, **kwargs)
 
@@ -100,10 +239,29 @@ class Article(TimeStampedModel):
         return super().delete(*args, **kwargs)
 
 
+class Favorite(TimeStampedModel):
+    """An article saved by a buyer for later viewing."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="marketplace_favorites")
+    article = models.ForeignKey(Article, on_delete=models.CASCADE, related_name="favorited_by")
+
+    class Meta:
+        verbose_name = "Favori"
+        verbose_name_plural = "Favoris"
+        ordering = ("-created_at",)
+        constraints = [
+            models.UniqueConstraint(fields=("user", "article"), name="unique_user_favorite_article"),
+        ]
+
+    def __str__(self):
+        return f"{self.user} — {self.article.name}"
+
+
 class ArticleImage(TimeStampedModel):
     article = models.ForeignKey(Article, on_delete=models.CASCADE, related_name="images")
     image = models.ImageField(upload_to="article_images/")
     is_primary = models.BooleanField(default=False)
+    is_pending = models.BooleanField(default=False)
     alt_text = models.CharField(max_length=255, blank=True)
 
     class Meta:

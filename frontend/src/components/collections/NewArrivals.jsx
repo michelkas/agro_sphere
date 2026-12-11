@@ -22,6 +22,8 @@ function toNewArrival(article) {
     ancienPrix: discount > 0 ? article.unit_price : null,
     image: getArticleImage(article),
     categorie: article.category_name ?? 'Autres articles',
+    available: article.can_be_purchased ?? false,
+    isOwner: article.is_owner === true,
   }
 }
 

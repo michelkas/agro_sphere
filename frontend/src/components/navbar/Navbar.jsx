@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import SearchBar from '../catalog/SearchBar.jsx'
 import useAuth from '../../context/useAuth.js'
+import useCommerce from '../../context/useCommerce.js'
 
 const navItems = [
   { label: 'Promotions', href: '/#collections' },
@@ -18,7 +19,7 @@ function ActionButton({ eyebrow, label, icon, badge, to }) {
     <Tag className="agro-action-button" {...(to ? { to } : { type: 'button' })} aria-label={`${eyebrow} ${label}`}>
       <span className="agro-action-icon position-relative">
         <i className={`bi ${icon}`} aria-hidden="true" />
-        {badge ? <span className="agro-icon-badge">{badge}</span> : null}
+        {badge != null ? <span className="agro-icon-badge">{badge}</span> : null}
       </span>
       <span className="agro-action-copy">
         <small>{eyebrow}</small>
@@ -31,6 +32,7 @@ function ActionButton({ eyebrow, label, icon, badge, to }) {
 export default function Navbar({ onSearch }) {
   const location = useLocation()
   const { user } = useAuth()
+  const { canShop, cartCount, favoriteCount } = useCommerce()
   const queryFromUrl = new URLSearchParams(location.search).get('q') ?? ''
   const [searchState, setSearchState] = useState({ query: queryFromUrl, value: queryFromUrl })
   const searchValue = searchState.query === queryFromUrl ? searchState.value : queryFromUrl
@@ -76,10 +78,10 @@ export default function Navbar({ onSearch }) {
               icon={user ? 'bi-person-circle' : 'bi-person'}
               to={user ? '/compte' : '/connexion'}
             />
-            {user ? (
+            {canShop ? (
               <>
-                <ActionButton eyebrow="Mes produits" label="Favoris" icon="bi-heart" />
-                <ActionButton eyebrow="Votre sélection" label="Panier" icon="bi-basket2" badge="0" />
+                <ActionButton eyebrow="Vos sélections" label="Favoris" icon="bi-heart" to="/favoris" badge={favoriteCount} />
+                <ActionButton eyebrow="Votre sélection" label="Panier" icon="bi-basket2" to="/panier" badge={cartCount} />
               </>
             ) : null}
           </div>

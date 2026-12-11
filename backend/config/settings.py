@@ -26,6 +26,11 @@ SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-development-ke
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
 
+# Sandbox payment flows are available only in a debug environment. Setting the
+# flag to 1 in production cannot enable them while DEBUG is false.
+PAYMENT_SANDBOX_ENABLED = DEBUG and os.environ.get('PAYMENT_SANDBOX_ENABLED', '1') == '1'
+ORDER_STOCK_RESERVATION_MINUTES = int(os.environ.get('ORDER_STOCK_RESERVATION_MINUTES', '30'))
+
 ALLOWED_HOSTS = [host.strip() for host in os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',') if host.strip()]
 
 

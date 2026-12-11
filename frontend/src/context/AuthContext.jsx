@@ -24,7 +24,11 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let mounted = true
     const handleAuthChange = (event) => setUser(event.detail ?? null)
+    const refreshSessionOnFocus = () => {
+      if (readAccessToken()) refreshUser().catch(() => {})
+    }
     window.addEventListener('agro-auth-change', handleAuthChange)
+    window.addEventListener('focus', refreshSessionOnFocus)
 
     async function restoreSession() {
       if (!readAccessToken()) {
@@ -51,8 +55,9 @@ export function AuthProvider({ children }) {
     return () => {
       mounted = false
       window.removeEventListener('agro-auth-change', handleAuthChange)
+      window.removeEventListener('focus', refreshSessionOnFocus)
     }
-  }, [])
+  }, [refreshUser])
 
   const value = useMemo(() => ({ user, loading, refreshUser }), [user, loading, refreshUser])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

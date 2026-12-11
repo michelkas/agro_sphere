@@ -21,6 +21,8 @@ export function toCatalogProduct(article) {
     images: getArticleImages(article),
     description: article?.description,
     available: article?.can_be_purchased ?? article?.is_available ?? true,
+    isOwner: article?.is_owner === true,
+    isMarketplaceArticle: true,
     details: [
       article?.reference && { label: 'Référence', value: article.reference },
       article?.seller && { label: 'Producteur', value: article.seller },

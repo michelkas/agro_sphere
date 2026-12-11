@@ -112,7 +112,7 @@ class RoleRequest(TimeStampedModel):
         ordering = ("-created_at",)
         constraints = [
             models.UniqueConstraint(
-                fields=("user", "role"),
+                fields=("user",),
                 condition=models.Q(status="PENDING"),
                 name="one_pending_role_request_per_user",
             )

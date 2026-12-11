@@ -12,6 +12,11 @@ import SettingsPage from './seller/pages/SettingsPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import AccountPage from './pages/AccountPage.jsx'
+import CartPage from './pages/CartPage.jsx'
+import FavoritesPage from './pages/FavoritesPage.jsx'
+import CheckoutPage from './pages/CheckoutPage.jsx'
+import OrdersHistoryPage from './pages/OrdersHistoryPage.jsx'
+import OrderDetailPage from './pages/OrderDetailPage.jsx'
 import RequireAuth from './components/auth/RequireAuth.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
 
@@ -27,6 +32,11 @@ function App() {
             <Route path="/articles" element={<CatalogPage />} />
             <Route path="/produit/:slug" element={<ProductDetail />} />
             <Route path="/compte" element={<RequireAuth><AccountPage /></RequireAuth>} />
+            <Route path="/panier" element={<RequireAuth role="buyer"><CartPage /></RequireAuth>} />
+            <Route path="/favoris" element={<RequireAuth role="buyer"><FavoritesPage /></RequireAuth>} />
+            <Route path="/commande" element={<RequireAuth role="buyer"><CheckoutPage /></RequireAuth>} />
+            <Route path="/commandes" element={<RequireAuth role="buyer"><OrdersHistoryPage /></RequireAuth>} />
+            <Route path="/commandes/:id" element={<RequireAuth role="buyer"><OrderDetailPage /></RequireAuth>} />
           </Route>
           <Route path="/seller" element={<RequireAuth role="seller"><SellerLayout /></RequireAuth>}>
             <Route index element={<SellerDashboard />} />

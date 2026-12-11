@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react'
+import useCommerce from '../../context/useCommerce.js'
 import './card.css'
 
 const SEUIL_GLISSEMENT = 50
 const SEUIL_CLIC = 8
 const PRODUIT_VIDE = {}
+const UUID_PATTERN = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i
 
 /**
  * Carte de présentation réutilisable. Elle ne charge aucune donnée : le parent
@@ -57,6 +59,11 @@ export default function ProductCard({
   const [dragOffset, setDragOffset] = useState(0)
   const [cartState, setCartState] = useState('idle')
   const pointerStart = useRef(null)
+  const commerce = useCommerce()
+  const isMarketplaceProduct = UUID_PATTERN.test(String(item.id ?? ''))
+  const isOwner = isMarketplaceProduct && item.isOwner === true
+  const canUseMarketplaceActions = isMarketplaceProduct && commerce.canShop && !isOwner
+  const isFavorite = isMarketplaceProduct && commerce.isFavorite(item.id)
 
   const lastImageIndex = Math.max(images.length - 1, 0)
   const activeImageIndex = Math.min(imageIndex, lastImageIndex)
@@ -82,17 +89,27 @@ export default function ProductCard({
   const discount = isOnSale ? Math.round((1 - price / oldPrice) * 100) : 0
 
   const addToCart = async () => {
-    if (!onAddToCart || !available || cartState === 'sending') return
+    if ((!onAddToCart && !canUseMarketplaceActions) || !available || isOwner || cartState === 'sending') return
 
     setCartState('sending')
     try {
-      await onAddToCart(item)
+      if (onAddToCart) await onAddToCart(item)
+      else await commerce.addToCart(item.id)
       setCartState('added')
     } catch {
       setCartState('error')
     }
 
     window.setTimeout(() => setCartState('idle'), 1500)
+  }
+
+  const toggleFavorite = async (event) => {
+    event.stopPropagation()
+    try {
+      await commerce.toggleFavorite(item.id)
+    } catch {
+      // CommerceProvider displays the API error.
+    }
   }
 
   const startPointer = (event) => {
@@ -206,6 +223,12 @@ export default function ProductCard({
           </span>
         )}
 
+        {isOwner && (
+          <span className="badge text-bg-light position-absolute top-0 end-0 m-2 pe-none">
+            Votre produit
+          </span>
+        )}
+
         {images.length > 1 && (
           <div className="pc-points position-absolute start-50 translate-middle-x d-flex">
             {images.map((_, index) => (
@@ -255,27 +278,43 @@ export default function ProductCard({
             </span>
           ) : <span />}
 
-          <button
-            type="button"
-            className="pc-panier btn d-flex align-items-center justify-content-center p-0"
-            aria-label={`Ajouter ${title} au panier`}
-            disabled={!onAddToCart || !available || cartState === 'sending'}
-            onClick={addToCart}
-          >
-            {cartState === 'sending' ? (
-              <span className="spinner-border spinner-border-sm" aria-hidden="true" />
-            ) : cartState === 'added' ? (
-              '✓'
-            ) : cartState === 'error' ? (
-              '!'
-            ) : (
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                <circle cx="9" cy="20" r="1.5" />
-                <circle cx="18" cy="20" r="1.5" />
-                <path d="M2 3h3l2.7 12h11l2.3-8H6" />
-              </svg>
-            )}
-          </button>
+          {(canUseMarketplaceActions || onAddToCart) && !isOwner ? (
+            <div className="pc-actions">
+              {isMarketplaceProduct && (
+                <button
+                  type="button"
+                  className={`pc-favorite btn d-flex align-items-center justify-content-center p-0${isFavorite ? ' actif' : ''}`}
+                  aria-label={isFavorite ? `Retirer ${title} des favoris` : `Ajouter ${title} aux favoris`}
+                  aria-pressed={isFavorite}
+                  disabled={!canUseMarketplaceActions || (!available && !isFavorite)}
+                  onClick={toggleFavorite}
+                >
+                  <i className={`bi ${isFavorite ? 'bi-heart-fill' : 'bi-heart'}`} aria-hidden="true" />
+                </button>
+              )}
+              <button
+                type="button"
+                className="pc-panier btn d-flex align-items-center justify-content-center p-0"
+                aria-label={`Ajouter ${title} au panier`}
+                disabled={(!onAddToCart && !canUseMarketplaceActions) || !available || cartState === 'sending'}
+                onClick={addToCart}
+              >
+                {cartState === 'sending' ? (
+                  <span className="spinner-border spinner-border-sm" aria-hidden="true" />
+                ) : cartState === 'added' ? (
+                  '✓'
+                ) : cartState === 'error' ? (
+                  '!'
+                ) : (
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <circle cx="9" cy="20" r="1.5" />
+                    <circle cx="18" cy="20" r="1.5" />
+                    <path d="M2 3h3l2.7 12h11l2.3-8H6" />
+                  </svg>
+                )}
+              </button>
+            </div>
+          ) : null}
 
           <span className="visually-hidden" aria-live="polite">
             {{ idle: '', sending: 'Ajout…', added: 'Ajouté au panier', error: "Échec de l'ajout" }[cartState]}

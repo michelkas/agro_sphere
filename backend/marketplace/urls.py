@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import ArticleDetailView, ArticleListCreateView, ArticleSubmitView, CategoryListView, NewArticleListCreateView, SellerArticleListCreateView
+from .views import ArticleDetailView, ArticleListCreateView, ArticleSubmitView, CategoryListView, FavoriteDetailView, FavoriteListCreateView, NewArticleListCreateView, SellerArticleListCreateView
 
 urlpatterns = [
     path("categories/", CategoryListView.as_view(), name="category-list"),
@@ -9,4 +9,6 @@ urlpatterns = [
     path("articles/<uuid:id>/", ArticleDetailView.as_view(), name="article-detail"),
     path("articles/<uuid:id>/submit/", ArticleSubmitView.as_view(), name="article-submit"),
     path("articles/new/", NewArticleListCreateView.as_view(), name="new-article-list"),
+    path("favorites/", FavoriteListCreateView.as_view(), name="favorite-list-create"),
+    path("favorites/<uuid:article_id>/", FavoriteDetailView.as_view(), name="favorite-detail"),
 ]

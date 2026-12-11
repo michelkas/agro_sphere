@@ -1,13 +1,38 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import useCommerce from '../../context/useCommerce.js'
 import './newArrivalCard.css'
 
 /** Petite carte produit réutilisable pour les rangées de nouveautés. */
 export default function NewArrivalCard({ produit }) {
-  const [ajoute, setAjoute] = useState(false)
+  const [adding, setAdding] = useState(false)
+  const commerce = useCommerce()
   const { titre, prix, ancienPrix, image, categorie, note, avis } = produit
   const montant = new Intl.NumberFormat('fr-CD').format(prix)
   const detailHref = `/produit/${produit.id}`
+  const isFavorite = commerce.isFavorite(produit.id)
+  const canUseActions = commerce.canShop && !produit.isOwner
+
+  async function addToCart() {
+    if (!canUseActions || !produit.available || adding) return
+    setAdding(true)
+    try {
+      await commerce.addToCart(produit.id)
+    } catch {
+      // CommerceProvider displays the API error.
+    } finally {
+      setAdding(false)
+    }
+  }
+
+  async function toggleFavorite(event) {
+    event.stopPropagation()
+    try {
+      await commerce.toggleFavorite(produit.id)
+    } catch {
+      // CommerceProvider displays the API error.
+    }
+  }
 
   return (
     <article className="new-arrival-card">
@@ -44,15 +69,31 @@ export default function NewArrivalCard({ produit }) {
               {avis != null ? <small>({avis})</small> : null}
             </span>
           ) : <span />}
-          <button
-            type="button"
-            className="new-arrival-card-add"
-            aria-label={ajoute ? `${titre} ajouté au panier` : `Ajouter ${titre} au panier`}
-            aria-pressed={ajoute}
-            onClick={() => setAjoute((value) => !value)}
-          >
-            <i className={`bi ${ajoute ? 'bi-check2' : 'bi-bag-plus'}`} aria-hidden="true" />
-          </button>
+          {produit.isOwner ? (
+            <span className="new-arrival-owner">Votre produit</span>
+          ) : canUseActions ? (
+            <div className="new-arrival-card-actions">
+              <button
+                type="button"
+                className={`new-arrival-card-favorite${isFavorite ? ' is-active' : ''}`}
+                aria-label={isFavorite ? `Retirer ${titre} des favoris` : `Ajouter ${titre} aux favoris`}
+                aria-pressed={isFavorite}
+                disabled={!produit.available && !isFavorite}
+                onClick={toggleFavorite}
+              >
+                <i className={`bi ${isFavorite ? 'bi-heart-fill' : 'bi-heart'}`} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="new-arrival-card-add"
+                aria-label={`Ajouter ${titre} au panier`}
+                disabled={!produit.available || adding}
+                onClick={addToCart}
+              >
+                <i className={`bi ${adding ? 'bi-arrow-repeat' : 'bi-bag-plus'}`} aria-hidden="true" />
+              </button>
+            </div>
+          ) : null}
         </div>
       </div>
     </article>

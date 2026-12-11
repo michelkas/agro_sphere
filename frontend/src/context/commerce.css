@@ -1,0 +1,27 @@
+.agro-commerce-toast {
+  position: fixed;
+  z-index: 1000;
+  right: 22px;
+  bottom: 22px;
+  display: flex;
+  max-width: min(460px, calc(100vw - 32px));
+  align-items: center;
+  gap: 10px;
+  padding: 13px 14px;
+  border: 1px solid #c9ddc8;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 12px 35px rgb(24 45 30 / 18%);
+  color: #294632;
+  font-size: .82rem;
+  line-height: 1.4;
+}
+
+.agro-commerce-toast > .bi { flex: 0 0 auto; color: #4d8a55; font-size: 1.05rem; }
+.agro-commerce-toast--error { border-color: #e8c5c2; color: #753a36; }
+.agro-commerce-toast--error > .bi { color: #a94d45; }
+.agro-commerce-toast button { flex: 0 0 auto; margin-left: auto; padding: 0 2px; border: 0; background: transparent; color: #778178; font-size: 1.2rem; line-height: 1; }
+
+@media (max-width: 575px) {
+  .agro-commerce-toast { right: 12px; bottom: 12px; left: 12px; max-width: none; }
+}

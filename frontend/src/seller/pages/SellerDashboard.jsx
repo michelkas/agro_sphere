@@ -17,8 +17,9 @@ const orderStatus = {
   SHIPPED: 'Expédiée',
   DELIVERED: 'Livrée',
   CANCELLED: 'Annulée',
+  REFUNDED: 'Remboursée',
 }
-const paymentStatus = { PENDING: 'En attente', PAID: 'Payé', FAILED: 'Échoué', REFUNDED: 'Remboursé' }
+const paymentStatus = { PENDING: 'En attente', PROCESSING: 'En cours', SUCCESS: 'Payé', PAID: 'Payé', FAILED: 'Échoué', CANCELLED: 'Annulé', REFUNDED: 'Remboursé' }
 const dateFormatter = new Intl.DateTimeFormat('fr-CD', { dateStyle: 'medium', timeStyle: 'short' })
 
 function normalizeOrder(order) {
@@ -79,7 +80,7 @@ export default function SellerDashboard() {
   }, [])
 
   const pendingCount = orders.filter((order) => ['À confirmer', 'Confirmée'].includes(order.status)).length
-  const revenue = useMemo(() => orders.filter((order) => order.status !== 'Annulée').reduce((sum, order) => sum + order.total, 0), [orders])
+  const revenue = useMemo(() => orders.filter((order) => order.payment === 'Payé' && order.status !== 'Remboursée').reduce((sum, order) => sum + order.total, 0), [orders])
   const statusSummary = [
     { label: 'À confirmer', count: orders.filter((order) => ['À confirmer', 'Confirmée'].includes(order.status)).length, color: 'amber' },
     { label: 'En préparation', count: orders.filter((order) => order.status === 'En préparation').length, color: 'blue' },

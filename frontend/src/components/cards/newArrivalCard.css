@@ -162,11 +162,37 @@
   cursor: pointer;
   transition: background .18s ease, transform .18s ease;
 }
+.new-arrival-card-actions {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.new-arrival-card-favorite {
+  display: grid;
+  width: 34px;
+  height: 38px;
+  flex: 0 0 34px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #e1e8df;
+  border-radius: 7px;
+  background: #fff;
+  color: #68766b;
+  cursor: pointer;
+}
+.new-arrival-card-favorite:hover:not(:disabled),
+.new-arrival-card-favorite.is-active { border-color: #e8c7c4; background: #fff5f4; color: #a34545; }
+.new-arrival-card-favorite:disabled,
+.new-arrival-card-add:disabled { cursor: not-allowed; opacity: .55; }
+.new-arrival-owner { position: relative; z-index: 2; color: #627363; font-size: .63rem; font-weight: 700; }
 
 .new-arrival-card-add:hover {
   transform: translateY(-1px);
   background: #24492b;
 }
+.new-arrival-card-add:disabled:hover { transform: none; background: #315f38; }
 .new-arrival-card-add:focus-visible {
   outline: 2px solid #6e9b72;
   outline-offset: 2px;

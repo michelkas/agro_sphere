@@ -1,0 +1,35 @@
+{% extends "admin/change_form.html" %}
+
+{% block submit_buttons_bottom %}
+  {{ block.super }}
+  {% if can_moderate_article and has_article_moderation_actions %}
+    <div class="submit-row" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+      {% if can_reject_article or can_suspend_article %}
+        <label for="id_moderation_reason" style="flex-basis: 100%;">
+          Motif du refus ou de la suspension
+          <textarea id="id_moderation_reason" name="moderation_reason" rows="2" style="display: block; width: min(100%, 560px); margin-top: 5px;"></textarea>
+        </label>
+      {% endif %}
+      {% if can_approve_article %}
+        <button type="submit" class="button" name="_moderation_action" value="approve">
+          Approuver et appliquer les modifications
+        </button>
+      {% endif %}
+      {% if can_reject_article %}
+        <button type="submit" class="button" name="_moderation_action" value="reject">
+          Refuser
+        </button>
+      {% endif %}
+      {% if can_suspend_article %}
+        <button type="submit" class="button" name="_moderation_action" value="suspend">
+          Suspendre le produit
+        </button>
+      {% endif %}
+      {% if can_reactivate_article %}
+        <button type="submit" class="button" name="_moderation_action" value="reactivate">
+          Réactiver le produit
+        </button>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock %}
